@@ -7,8 +7,9 @@ MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1
 
 // Signing. Local builds use automatic signing; set your team in
-// Config/Signing.local.xcconfig (ignored by git). CI writes that file with
-// the App Store certificate and profile from fastlane match.
+// Config/Signing.local.xcconfig (ignored by git). The TestFlight workflow
+// switches the generated project to the App Store certificate and profile
+// from fastlane match.
 CODE_SIGN_STYLE = Automatic
 DEVELOPMENT_TEAM =
 
