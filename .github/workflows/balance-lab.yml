@@ -1,0 +1,43 @@
+name: Balance lab
+
+# Compares candidate balance files with the balancing bot. Edit the variants in
+# scripts/make_balance_variants.py, push, and read each job's report.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "scripts/make_balance_variants.py"
+      - ".github/workflows/balance-lab.yml"
+
+jobs:
+  variants:
+    runs-on: ubuntu-24.04
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          names=$(python3 scripts/make_balance_variants.py /tmp/v | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+  bot:
+    needs: variants
+    runs-on: ubuntu-24.04
+    container: swift:6.2
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.variants.outputs.names) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bot
+        run: |
+          apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+          python3 scripts/make_balance_variants.py /tmp/v > /dev/null
+          cd Packages/HoldlineCore
+          swift build -c release --product BalanceBot
+          .build/release/BalanceBot --runs 1000 --balance /tmp/v/${{ matrix.variant }}.json --report report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"

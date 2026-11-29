@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "version": 1,
+  "lane": {
+    "length": 1000,
+    "ticksPerSecond": 30,
+    "troopSpawnPosition": 50,
+    "troopHoldPosition": 900,
+    "enemySpawnPosition": 1000,
+    "fieldCap": 12
+  },
+  "bastion": {
+    "hp": 500,
+    "regen": 1,
+    "frontPosition": 30,
+    "turretDamage": 4,
+    "turretInterval": 0.5,
+    "turretRange": 300
+  },
+  "troops": [
+    { "kind": "pikeman", "hp": 40, "damage": 6, "attackInterval": 1.0, "range": 20, "speed": 60, "spawnInterval": 3, "enabled": true },
+    { "kind": "archer", "hp": 25, "damage": 5, "attackInterval": 1.2, "range": 180, "speed": 50, "spawnInterval": 5, "enabled": true },
+    { "kind": "shield", "hp": 140, "damage": 3, "attackInterval": 1.2, "range": 20, "speed": 40, "spawnInterval": 8, "enabled": true },
+    { "kind": "lancer", "hp": 60, "damage": 10, "attackInterval": 1.5, "range": 25, "speed": 110, "spawnInterval": 10, "firstHitMultiplier": 2, "enabled": false },
+    { "kind": "sapper", "hp": 50, "damage": 8, "attackInterval": 2.0, "range": 120, "speed": 45, "spawnInterval": 12, "splashRadius": 40, "enabled": false }
+  ],
+  "enemies": [
+    { "kind": "drone", "hp": 30, "damage": 4, "attackInterval": 1.0, "range": 20, "speed": 55, "coins": 1, "firstWave": 1, "enabled": true },
+    { "kind": "brute", "hp": 150, "damage": 10, "attackInterval": 1.5, "range": 20, "speed": 30, "coins": 4, "firstWave": 5, "enabled": true },
+    { "kind": "shooter", "hp": 25, "damage": 6, "attackInterval": 1.5, "range": 160, "speed": 45, "coins": 2, "firstWave": 8, "enabled": true },
+    { "kind": "monolith", "hp": 2350, "damage": 30, "attackInterval": 2.0, "range": 30, "speed": 20, "coins": 50, "firstWave": 10, "isBoss": true, "enabled": true },
+    { "kind": "swarm", "hp": 8, "damage": 2, "attackInterval": 0.8, "range": 15, "speed": 90, "coins": 1, "firstWave": 12, "groupSize": 5, "enabled": false },
+    { "kind": "breaker", "hp": 60, "damage": 25, "attackInterval": 2.0, "range": 20, "speed": 70, "coins": 5, "firstWave": 20, "ignoresTroops": true, "enabled": false }
+  ],
+  "waves": {
+    "duration": 25,
+    "baseCount": 6,
+    "countPerWave": 0.6,
+    "bruteFromWave": 5,
+    "bruteEvery": 4,
+    "shooterFromWave": 8,
+    "shooterEvery": 3,
+    "bossEvery": 10,
+    "bossWaveStreamFactor": 0.5,
+    "bossSpawnDelay": 3,
+    "hpGrowth": 1.06,
+    "damageGrowth": 1.04,
+    "coinGrowth": 1.04,
+    "bossHpGrowth": 1.045,
+    "bossDamageGrowth": 1.04
+  },
+  "abilities": [
+    { "kind": "rally", "cooldown": 60, "duration": 8, "magnitude": 0.5, "enabled": true },
+    { "kind": "barrage", "cooldown": 45, "duration": 0, "magnitude": 100, "radius": 80, "enabled": true },
+    { "kind": "holdFast", "cooldown": 90, "duration": 10, "magnitude": 0.5, "enabled": false }
+  ],
+  "inRunCost": { "base": 10, "growth": 1.25 },
+  "inRunUpgrades": [
+    { "kind": "troopDamage", "effectPerLevel": 0.05 },
+    { "kind": "troopHP", "effectPerLevel": 0.05 },
+    { "kind": "spawnSpeed", "effectPerLevel": 0.03, "maxLevel": 50 },
+    { "kind": "fieldCap", "effectPerLevel": 1, "levelsPerStep": 2, "maxLevel": 20 },
+    { "kind": "bastionHP", "effectPerLevel": 0.05 },
+    { "kind": "bastionRegen", "effectPerLevel": 0.5 },
+    { "kind": "turretDamage", "effectPerLevel": 0.08 },
+    { "kind": "coinBonus", "effectPerLevel": 0.03 }
+  ],
+  "workshop": [
+    { "kind": "troopDamage", "group": "attack", "effectPerLevel": 0.03, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "attackSpeed", "group": "attack", "effectPerLevel": 0.01, "baseCost": 30, "growth": 1.17, "maxLevel": 50, "capBonusApplies": true },
+    { "kind": "archerRange", "group": "attack", "effectPerLevel": 0.02, "baseCost": 40, "growth": 1.18, "maxLevel": 25, "capBonusApplies": true },
+    { "kind": "critChance", "group": "attack", "effectPerLevel": 0.005, "baseCost": 50, "growth": 1.18, "maxLevel": 40, "capBonusApplies": true },
+    { "kind": "turretDamage", "group": "attack", "effectPerLevel": 0.04, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "troopHP", "group": "defense", "effectPerLevel": 0.03, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "bastionHP", "group": "defense", "effectPerLevel": 0.04, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "bastionRegen", "group": "defense", "effectPerLevel": 0.3, "baseCost": 30, "growth": 1.16, "maxLevel": 60, "capBonusApplies": true },
+    { "kind": "shieldBlock", "group": "defense", "effectPerLevel": 0.01, "baseCost": 40, "growth": 1.18, "maxLevel": 30, "capBonusApplies": true },
+    { "kind": "fieldCap", "group": "defense", "effectPerLevel": 1, "baseCost": 200, "growth": 1.6, "maxLevel": 10, "capBonusApplies": false },
+    { "kind": "coinsPerKill", "group": "economy", "effectPerLevel": 0.03, "baseCost": 25, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "scrapPerRun", "group": "economy", "effectPerLevel": 0.02, "baseCost": 40, "growth": 1.17, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "startingCoins", "group": "economy", "effectPerLevel": 10, "baseCost": 30, "growth": 1.15, "maxLevel": 50, "capBonusApplies": true },
+    { "kind": "offlineRate", "group": "economy", "effectPerLevel": 0.05, "baseCost": 60, "growth": 1.2, "maxLevel": 50, "capBonusApplies": true },
+    { "kind": "bossBounty", "group": "economy", "effectPerLevel": 0.1, "baseCost": 35, "growth": 1.17, "maxLevel": 50, "capBonusApplies": true }
+  ],
+  "research": [
+    { "kind": "unlockArchers", "cost": 20, "time": 300, "requirement": { "type": "runs", "value": 1 } },
+    { "kind": "rally", "cost": 60, "time": 900, "requirement": { "type": "research", "research": "unlockArchers" } },
+    { "kind": "unlockShields", "cost": 150, "time": 1800, "requirement": { "type": "bestWave", "value": 10 } },
+    { "kind": "barrage", "cost": 300, "time": 3600, "requirement": { "type": "research", "research": "rally" } },
+    { "kind": "gameSpeed2x", "cost": 500, "time": 7200, "requirement": { "type": "bestWave", "value": 15 } },
+    { "kind": "autoCast", "cost": 1000, "time": 14400, "requirement": { "type": "research", "research": "barrage" } },
+    { "kind": "offlinePatrol", "cost": 400, "time": 7200, "costGrowth": 1.4, "timeGrowth": 1.35, "maxLevel": 4, "requirement": { "type": "none" } },
+    { "kind": "workshopCaps", "cost": 1500, "time": 10800, "costGrowth": 1.4, "timeGrowth": 1.35, "requirement": { "type": "workshopAtCap" } }
+  ],
+  "economy": {
+    "scrapCoefficient": 3,
+    "scrapExponent": 1.4,
+    "battlefieldEnemyMultiplier": 4,
+    "battlefieldScrapMultiplier": 3,
+    "gemsPerBossKill": 1,
+    "bossGemsDailyCap": 10,
+    "milestoneEvery": 10,
+    "milestoneGemsPerBattlefield": 10,
+    "workshopCapBonusPerLevel": 10
+  },
+  "offline": {
+    "rateFraction": 0.1,
+    "baseCapHours": 4,
+    "capHoursPerLevel": 1,
+    "minAwaySeconds": 300,
+    "recentRuns": 10,
+    "charterMultiplier": 2
+  },
+  "gemPrices": {
+    "secondsPerGem": 180,
+    "freeUnderSeconds": 60,
+    "secondSlot": 300,
+    "thirdSlot": 800,
+    "revive": 25,
+    "reviveHPFraction": 0.5,
+    "doubleOffline": 20,
+    "overclock": 40
+  },
+  "missions": {
+    "perDay": 3,
+    "rewards": [5, 8, 12],
+    "allDoneBonus": 10,
+    "pool": [
+      { "id": "runs2", "type": "playRuns", "tier": 0, "base": 2 },
+      { "id": "kills_easy", "type": "defeatEnemies", "tier": 0, "base": 100, "perBestWave": 5, "roundTo": 50 },
+      { "id": "inrun10", "type": "buyInRunUpgrades", "tier": 0, "base": 10 },
+      { "id": "coins_easy", "type": "earnCoins", "tier": 0, "base": 200, "perBestWave": 20, "roundTo": 50 },
+      { "id": "spawn50", "type": "spawnTroops", "tier": 0, "base": 50 },
+      { "id": "offline1", "type": "collectOffline", "tier": 0, "base": 1 },
+      { "id": "research1", "type": "startResearch", "tier": 0, "base": 1 },
+      { "id": "wave_mid", "type": "reachWave", "tier": 1, "base": 5, "perBestWave": 0.7, "roundTo": 5 },
+      { "id": "kills_mid", "type": "defeatEnemies", "tier": 1, "base": 300, "perBestWave": 10, "roundTo": 50 },
+      { "id": "rally5", "type": "useRally", "tier": 1, "base": 5, "requires": "rally" },
+      { "id": "barrage5", "type": "useBarrage", "tier": 1, "base": 5, "requires": "barrage" },
+      { "id": "scrap_mid", "type": "spendScrap", "tier": 1, "base": 200, "perBestWave": 20, "roundTo": 50 },
+      { "id": "workshop5", "type": "buyWorkshopLevels", "tier": 1, "base": 5 },
+      { "id": "minutes10", "type": "battleMinutes", "tier": 1, "base": 10 },
+      { "id": "wave_hard", "type": "reachWave", "tier": 2, "base": 8, "perBestWave": 0.9, "roundTo": 5 },
+      { "id": "bosses", "type": "defeatBosses", "tier": 2, "base": 1, "perBestWave": 0.05, "roundTo": 1, "requires": "unlockShields" },
+      { "id": "kills_hard", "type": "defeatEnemies", "tier": 2, "base": 600, "perBestWave": 15, "roundTo": 100 },
+      { "id": "scrap_hard", "type": "spendScrap", "tier": 2, "base": 500, "perBestWave": 50, "roundTo": 100 },
+      { "id": "abilities15", "type": "useAbilities", "tier": 2, "base": 15, "requires": "rally" },
+      { "id": "earnscrap", "type": "earnScrap", "tier": 2, "base": 150, "perBestWave": 15, "roundTo": 50 }
+    ]
+  },
+  "loginCalendar": [
+    { "scrap": 50, "gems": 0 },
+    { "scrap": 0, "gems": 5 },
+    { "scrap": 100, "gems": 0 },
+    { "scrap": 0, "gems": 10 },
+    { "scrap": 200, "gems": 0 },
+    { "scrap": 0, "gems": 15 },
+    { "scrap": 300, "gems": 30 }
+  ],
+  "skins": [
+    { "id": "standard", "price": 0, "palette": ["#3FA7FF", "#2DD4BF", "#7DD3FC"], "outline": false, "trail": false, "bastion": 0 },
+    { "id": "vanguard", "price": 0, "exclusive": "holdline.starterpack", "palette": ["#E2E8F0", "#60A5FA", "#FDE68A"], "outline": false, "trail": true, "bastion": 1 },
+    { "id": "glacier", "price": 200, "palette": ["#BAE6FD", "#E0F2FE", "#67E8F9"], "outline": false, "trail": false, "bastion": 0 },
+    { "id": "verdant", "price": 300, "palette": ["#4ADE80", "#2DD4BF", "#A3E635"], "outline": false, "trail": false, "bastion": 2 },
+    { "id": "royal", "price": 400, "palette": ["#A78BFA", "#818CF8", "#C4B5FD"], "outline": false, "trail": true, "bastion": 1 },
+    { "id": "wireframe", "price": 500, "palette": ["#38BDF8", "#22D3EE", "#93C5FD"], "outline": true, "trail": false, "bastion": 3 },
+    { "id": "comet", "price": 600, "palette": ["#F0F9FF", "#38BDF8", "#2DD4BF"], "outline": false, "trail": true, "bastion": 2 }
+  ],
+  "products": [
+    { "id": "holdline.gems.pouch", "type": "consumable", "gems": 100 },
+    { "id": "holdline.gems.bag", "type": "consumable", "gems": 550 },
+    { "id": "holdline.gems.chest", "type": "consumable", "gems": 1200 },
+    { "id": "holdline.gems.crate", "type": "consumable", "gems": 2600 },
+    { "id": "holdline.gems.trove", "type": "consumable", "gems": 7000 },
+    { "id": "holdline.gems.vault", "type": "consumable", "gems": 15000 },
+    { "id": "holdline.starterpack", "type": "nonConsumable", "gems": 600, "scrap": 2000, "skin": "vanguard" },
+    { "id": "holdline.charter", "type": "nonConsumable", "charter": true }
+  ],
+  "battlefields": [
+    { "number": 1, "id": "outpost", "unlockWave": 0, "enabled": true },
+    { "number": 2, "id": "ridge", "unlockWave": 50, "extraEnemy": "swarm", "enabled": false },
+    { "number": 3, "id": "foundry", "unlockWave": 50, "extraEnemy": "breaker", "enabled": false }
+  ],
+  "offers": {
+    "starterPackAfterRuns": 3
+  }
+}

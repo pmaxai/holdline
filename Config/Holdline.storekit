@@ -1,0 +1,177 @@
+{
+  "identifier": "8E4C2A6B-1F0D-4C3B-9A7E-5D2B1C0A9F11",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6739100001",
+      "localizations": [
+        {
+          "description": "100 gems",
+          "displayName": "Gem pouch",
+          "locale": "en_US"
+        },
+        {
+          "description": "100 Edelsteine",
+          "displayName": "Edelsteinbeutel",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.gems.pouch",
+      "referenceName": "Gem pouch",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6739100002",
+      "localizations": [
+        {
+          "description": "550 gems",
+          "displayName": "Gem bag",
+          "locale": "en_US"
+        },
+        {
+          "description": "550 Edelsteine",
+          "displayName": "Edelsteinsack",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.gems.bag",
+      "referenceName": "Gem bag",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6739100003",
+      "localizations": [
+        {
+          "description": "1,200 gems",
+          "displayName": "Gem chest",
+          "locale": "en_US"
+        },
+        {
+          "description": "1.200 Edelsteine",
+          "displayName": "Edelsteintruhe",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.gems.chest",
+      "referenceName": "Gem chest",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "6739100004",
+      "localizations": [
+        {
+          "description": "2,600 gems",
+          "displayName": "Gem crate",
+          "locale": "en_US"
+        },
+        {
+          "description": "2.600 Edelsteine",
+          "displayName": "Edelsteinkiste",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.gems.crate",
+      "referenceName": "Gem crate",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "49.99",
+      "familyShareable": false,
+      "internalID": "6739100005",
+      "localizations": [
+        {
+          "description": "7,000 gems",
+          "displayName": "Gem trove",
+          "locale": "en_US"
+        },
+        {
+          "description": "7.000 Edelsteine",
+          "displayName": "Edelsteinschatz",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.gems.trove",
+      "referenceName": "Gem trove",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "99.99",
+      "familyShareable": false,
+      "internalID": "6739100006",
+      "localizations": [
+        {
+          "description": "15,000 gems",
+          "displayName": "Gem vault",
+          "locale": "en_US"
+        },
+        {
+          "description": "15.000 Edelsteine",
+          "displayName": "Edelsteingewölbe",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.gems.vault",
+      "referenceName": "Gem vault",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6739100007",
+      "localizations": [
+        {
+          "description": "600 gems, 2,000 Scrap and the Vanguard skin",
+          "displayName": "Starter Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "600 Edelsteine, 2.000 Schrott und der Vorhut-Skin",
+          "displayName": "Starterpaket",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.starterpack",
+      "referenceName": "Starter Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6739100008",
+      "localizations": [
+        {
+          "description": "Second research slot, double offline Scrap, 3× game speed",
+          "displayName": "Commander's Charter",
+          "locale": "en_US"
+        },
+        {
+          "description": "Zweiter Forschungsplatz, doppelter Offline-Schrott, 3× Spieltempo",
+          "displayName": "Kommandantenbrief",
+          "locale": "de"
+        }
+      ],
+      "productID": "holdline.charter",
+      "referenceName": "Commander's Charter",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

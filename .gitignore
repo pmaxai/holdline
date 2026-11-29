@@ -1,0 +1,30 @@
+# Xcode / SwiftPM
+.DS_Store
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+!Packages/**/*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+Packages/HoldlineCore/bot-report.md
+
+# Generated / local signing
+Config/Signing.local.xcconfig
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+*.ipa
+*.dSYM.zip
+*.mobileprovision
+*.p12
+*.p8
+.env*
+
+# Ruby
+vendor/bundle/
+.bundle/
+__pycache__/

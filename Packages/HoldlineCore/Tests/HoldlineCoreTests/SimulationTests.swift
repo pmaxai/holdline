@@ -1,0 +1,178 @@
+import XCTest
+@testable import HoldlineCore
+
+final class SimulationTests: XCTestCase {
+    let balance = BalanceLoader.bundled()
+
+    private func play(_ setup: RunSetup, maxSeconds: Double = 3600) -> BattleSimulation {
+        let sim = BattleSimulation(balance: balance, setup: setup)
+        sim.emitsDetailedEvents = false
+        let maxTicks = Int(maxSeconds * Double(balance.lane.ticksPerSecond))
+        var ticks = 0
+        while sim.state == .running && ticks < maxTicks {
+            sim.step()
+            sim.discardEvents()
+            ticks += 1
+            for kind in InRunUpgradeKind.allCases where sim.canBuy(kind) { sim.buy(kind) }
+        }
+        return sim
+    }
+
+    func testSameSeedSameResult() {
+        let setup = RunSetup(seed: 42, troops: [.pikeman, .archer], workshop: WorkshopBonuses())
+        let first = play(setup)
+        let second = play(setup)
+        XCTAssertEqual(first.result, second.result)
+        XCTAssertEqual(first.bastionHP, second.bastionHP)
+    }
+
+    func testFreshRunEventuallyFalls() {
+        let sim = play(RunSetup(seed: 1))
+        XCTAssertEqual(sim.state, .defeated)
+        XCTAssertGreaterThanOrEqual(sim.wave, 3, "a fresh army should hold a few waves")
+        XCTAssertLessThan(sim.wave, 30, "a fresh army should not hold forever")
+        XCTAssertGreaterThan(sim.stats.kills, 0)
+    }
+
+    func testTroopsSpawnUpToFieldCap() {
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 3))
+        // Pikemen every 3 s; no enemies reach them in the first seconds.
+        for _ in 0..<(30 * 4) { sim.step() }
+        XCTAssertGreaterThanOrEqual(sim.aliveTroops, 1)
+        XCTAssertLessThanOrEqual(sim.aliveTroops, sim.fieldCap)
+    }
+
+    func testFieldCapUpgradeEveryTwoLevels() {
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 3, workshop: {
+            var bonuses = WorkshopBonuses()
+            bonuses.startingCoins = 1_000
+            return bonuses
+        }()))
+        XCTAssertEqual(sim.fieldCap, 12)
+        sim.buy(.fieldCap)
+        XCTAssertEqual(sim.fieldCap, 12)
+        sim.buy(.fieldCap)
+        XCTAssertEqual(sim.fieldCap, 13)
+    }
+
+    func testUpgradeCostsCoins() {
+        var bonuses = WorkshopBonuses()
+        bonuses.startingCoins = 25
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 1, workshop: bonuses))
+        XCTAssertTrue(sim.buy(.troopDamage))
+        XCTAssertEqual(sim.coins, 15, accuracy: 0.0001)
+        XCTAssertTrue(sim.buy(.troopDamage))
+        XCTAssertEqual(sim.coins, 3, accuracy: 0.0001)
+        XCTAssertFalse(sim.buy(.troopDamage))
+        XCTAssertEqual(sim.level(.troopDamage), 2)
+    }
+
+    func testBastionHPUpgradeRaisesCurrentHP() {
+        var bonuses = WorkshopBonuses()
+        bonuses.startingCoins = 10
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 1, workshop: bonuses))
+        XCTAssertEqual(sim.bastionMaxHP, 500, accuracy: 0.001)
+        sim.buy(.bastionHP)
+        XCTAssertEqual(sim.bastionMaxHP, 525, accuracy: 0.001)
+        XCTAssertEqual(sim.bastionHP, 525, accuracy: 0.001)
+    }
+
+    func testAbilitiesRespectUnlocksAndCooldowns() {
+        let locked = BattleSimulation(balance: balance, setup: RunSetup(seed: 1))
+        XCTAssertFalse(locked.cast(.rally))
+
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 1, abilities: [.rally, .barrage]))
+        XCTAssertTrue(sim.cast(.rally))
+        XCTAssertTrue(sim.isActive(.rally))
+        XCTAssertFalse(sim.cast(.rally))
+        XCTAssertEqual(sim.cooldownRemaining(.rally), 60, accuracy: 0.001)
+        sim.advance(seconds: 9)
+        XCTAssertFalse(sim.isActive(.rally))
+        XCTAssertTrue(sim.cast(.barrage, at: 900))
+    }
+
+    func testBarrageDamagesEnemiesInRadius() {
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 5, abilities: [.barrage]))
+        sim.advance(seconds: 1.5) // first drone spawned at the top
+        guard let drone = sim.units.first(where: { $0.alive && $0.side == .enemy }) else {
+            return XCTFail("expected a drone")
+        }
+        sim.cast(.barrage, at: drone.pos)
+        XCTAssertEqual(sim.stats.kills, 1, "100 damage kills a 30 HP drone")
+        XCTAssertGreaterThan(sim.coins, 0)
+    }
+
+    func testReviveRestoresHalfHP() {
+        let sim = play(RunSetup(seed: 9))
+        XCTAssertEqual(sim.state, .defeated)
+        XCTAssertTrue(sim.revive())
+        XCTAssertEqual(sim.state, .running)
+        XCTAssertEqual(sim.bastionHP, sim.bastionMaxHP * 0.5, accuracy: 0.001)
+        XCTAssertFalse(sim.revive())
+    }
+
+    func testRetreatKeepsWave() {
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 2))
+        sim.advance(seconds: 60)
+        let wave = sim.wave
+        sim.retreat()
+        XCTAssertEqual(sim.state, .finished)
+        XCTAssertTrue(sim.result.retreated)
+        XCTAssertEqual(sim.result.wave, wave)
+    }
+
+    func testWavesAdvanceEvery25Seconds() {
+        var bonuses = WorkshopBonuses()
+        bonuses.bastionHP = 100
+        bonuses.troopHP = 10
+        bonuses.troopDamage = 10
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 4, workshop: bonuses))
+        sim.advance(seconds: 24.9)
+        XCTAssertEqual(sim.wave, 1)
+        sim.advance(seconds: 0.2)
+        XCTAssertEqual(sim.wave, 2)
+        sim.advance(seconds: 250)
+        XCTAssertEqual(sim.wave, 12)
+    }
+
+    func testBossWaveSpawnsMonolith() {
+        var bonuses = WorkshopBonuses()
+        bonuses.bastionHP = 1000
+        bonuses.troopHP = 50
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 4, workshop: bonuses, startWave: 10))
+        var sawBoss = false
+        for _ in 0..<(30 * 5) {
+            sim.step()
+            for event in sim.drainEvents() {
+                if case .bossSpawned = event { sawBoss = true }
+            }
+        }
+        XCTAssertTrue(sawBoss)
+    }
+
+    func testStrongArmyHoldsLonger() {
+        let weak = play(RunSetup(seed: 11))
+        var bonuses = WorkshopBonuses()
+        bonuses.troopDamage = 1.0
+        bonuses.troopHP = 1.0
+        bonuses.bastionHP = 1.0
+        let strong = play(RunSetup(seed: 11, troops: [.pikeman, .archer, .shield], workshop: bonuses))
+        XCTAssertGreaterThan(strong.wave, weak.wave)
+    }
+
+    func testRunStaysWithinUnitBudget() {
+        var bonuses = WorkshopBonuses()
+        bonuses.troopDamage = 3
+        bonuses.troopHP = 3
+        bonuses.bastionHP = 5
+        bonuses.fieldCap = 10
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 8, troops: [.pikeman, .archer, .shield], workshop: bonuses, startWave: 40))
+        var peak = 0
+        for _ in 0..<(30 * 120) where sim.state == .running {
+            sim.step()
+            sim.discardEvents()
+            peak = max(peak, sim.aliveTroops + sim.aliveEnemies)
+        }
+        XCTAssertLessThanOrEqual(peak, 150)
+    }
+}

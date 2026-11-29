@@ -1,0 +1,99 @@
+import UIKit
+import XCTest
+
+/// Smoke test plus App Store screenshots. Screenshots use the app's demo mode
+/// (`-HLDemo <screen>`), a mid-game state that is never saved.
+///
+/// CI passes SCREENSHOT_DIR (via TEST_RUNNER_SCREENSHOT_DIR) to write PNGs.
+final class ScreenshotTests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    /// A fresh install: the first run starts on its own, the tutorial hint
+    /// appears, and buying an in-run upgrade works.
+    func testFirstLaunchStartsABattle() {
+        ensureFullScreenApps()
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Upgrades"].waitForExistence(timeout: 20), "battle HUD should appear")
+        sleep(3)
+        save(name: "00-first-launch", language: "smoke")
+
+        // The first drones pay 1 coin each; Troop damage costs 10.
+        let troopDamage = app.buttons["upgrade.troopDamage"]
+        XCTAssertTrue(troopDamage.waitForExistence(timeout: 10))
+        let deadline = Date().addingTimeInterval(90)
+        while !troopDamage.isEnabled && Date() < deadline {
+            sleep(2)
+        }
+        XCTAssertTrue(troopDamage.isEnabled, "the player should afford the first upgrade within 90 seconds")
+        save(name: "01-tutorial-upgrade", language: "smoke")
+        troopDamage.tap()
+        sleep(1)
+        XCTAssertTrue((troopDamage.value as? String ?? "").contains("Level 1"), "the upgrade should be bought")
+        sleep(8)
+        save(name: "02-after-upgrade", language: "smoke")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    func testScreenshots() throws {
+        ensureFullScreenApps()
+        let screens: [(String, String, Double)] = [
+            ("battle", "01-battle", 6),
+            ("workshop", "02-workshop", 3),
+            ("lab", "03-lab", 3),
+            ("army", "04-army", 3),
+            ("missions", "05-missions", 3),
+        ]
+        let environment = ProcessInfo.processInfo.environment
+        let language = environment["SCREENSHOT_LANGUAGE"] ?? "en"
+        let locale = language == "de" ? "de_DE" : "en_US"
+        for (screen, name, wait) in screens {
+            let app = XCUIApplication()
+            app.launchArguments += ["-HLDemo", screen, "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+            app.launch()
+            sleep(UInt32(wait))
+            save(name: name, language: language)
+            app.terminate()
+        }
+    }
+
+    /// iPadOS 26 can open apps in resizable windows. App Store screenshots
+    /// need the app full screen, so switch the simulator to Full Screen Apps.
+    private func ensureFullScreenApps() {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        defer { settings.terminate() }
+        let candidates = ["Multitasking & Gestures", "Multitasking"]
+        guard let entry = candidates.lazy.map({ settings.staticTexts[$0] }).first(where: { $0.waitForExistence(timeout: 4) }) else {
+            print("Multitasking settings not found; screenshots may be windowed")
+            return
+        }
+        entry.tap()
+        let fullScreen = settings.staticTexts["Full Screen Apps"]
+        if fullScreen.waitForExistence(timeout: 4) {
+            fullScreen.tap()
+            sleep(1)
+        } else {
+            print("Full Screen Apps option not found; screenshots may be windowed")
+        }
+    }
+
+    private func save(name: String, language: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = "\(language)-\(name)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        let environment = ProcessInfo.processInfo.environment
+        guard let directory = environment["SCREENSHOT_DIR"], !directory.isEmpty else { return }
+        let device = environment["SCREENSHOT_DEVICE"] ?? "device"
+        let folder = URL(fileURLWithPath: directory).appendingPathComponent(language).appendingPathComponent(device)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? screenshot.pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
+    }
+}
