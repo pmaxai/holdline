@@ -72,8 +72,22 @@ final class BattleController {
         simulation.speed = speed
         simulation.autoCastEnabled = autoCast
         if prewarmSeconds > 0 {
+            // Demo state: play the opening seconds instantly, buying upgrades
+            // the way an engaged player would, so the field is busy.
             simulation.emitsDetailedEvents = false
-            simulation.advance(seconds: prewarmSeconds)
+            var elapsed = 0.0
+            while elapsed < prewarmSeconds, simulation.state == .running {
+                var bought = true
+                while bought {
+                    bought = false
+                    let affordable = InRunUpgradeKind.allCases.filter { simulation.canBuy($0) }
+                    if let cheapest = affordable.min(by: { simulation.upgradeCost($0) < simulation.upgradeCost($1) }) {
+                        bought = simulation.buy(cheapest)
+                    }
+                }
+                simulation.advance(seconds: 1)
+                elapsed += 1
+            }
             simulation.discardEvents()
             simulation.emitsDetailedEvents = true
         }

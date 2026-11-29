@@ -78,6 +78,8 @@ jobs:
       - name: UI smoke test
         run: |
           set -o pipefail
+          TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" \
+          TEST_RUNNER_SCREENSHOT_DEVICE="${{ matrix.label }}" \
           xcodebuild test-without-building \
             -project Holdline.xcodeproj -scheme Holdline \
             -destination "id=${{ steps.sim.outputs.udid }}" \

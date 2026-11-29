@@ -8,8 +8,8 @@ struct DemoMode {
     var tab: AppTab
     var sheet: ActiveSheet?
     var seed: UInt64 = 2026
-    var startWave = 23
-    var prewarmSeconds = 18.0
+    var startWave = 19
+    var prewarmSeconds = 40.0
 
     static func fromLaunchArguments(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> DemoMode? {
         guard let index = arguments.firstIndex(of: "-HLDemo") else { return nil }
@@ -46,9 +46,9 @@ struct DemoMode {
             ResearchJob(kind: .autoCast, level: 0, startedAt: now.addingTimeInterval(-9_000), endsAt: now.addingTimeInterval(5_400)),
         ]
         save.workshop = [
-            .troopDamage: 24, .attackSpeed: 9, .archerRange: 4, .critChance: 6, .turretDamage: 12,
-            .troopHP: 21, .bastionHP: 18, .bastionRegen: 8, .shieldBlock: 5, .fieldCap: 3,
-            .coinsPerKill: 14, .scrapPerRun: 11, .startingCoins: 9, .offlineRate: 4, .bossBounty: 3,
+            .troopDamage: 34, .attackSpeed: 14, .archerRange: 6, .critChance: 10, .turretDamage: 16,
+            .troopHP: 31, .bastionHP: 24, .bastionRegen: 10, .shieldBlock: 8, .fieldCap: 4,
+            .coinsPerKill: 18, .scrapPerRun: 14, .startingCoins: 30, .offlineRate: 6, .bossBounty: 4,
         ]
         save.skinsOwned = [SkinDef.defaultID, "glacier"]
         save.recentRuns = [RunRecord(wave: 32, battlefield: 1, scrap: 380, realSeconds: 380, endedAt: now)]
