@@ -95,10 +95,12 @@ def b64url(data)
   Base64.urlsafe_encode64(data, padding: false)
 end
 
-def token(key_id, issuer, key)
+# A Team Key token names the issuer; an Individual Key token says sub: "user".
+def token(key_id, issuer, key, individual: false)
   header = { alg: "ES256", kid: key_id, typ: "JWT" }
   now = Time.now.to_i
-  payload = { iss: issuer, iat: now - 30, exp: now + 300, aud: "appstoreconnect-v1" }
+  payload = { iat: now - 30, exp: now + 300, aud: "appstoreconnect-v1" }
+  payload = individual ? payload.merge(sub: "user") : payload.merge(iss: issuer)
   signing_input = "#{b64url(header.to_json)}.#{b64url(payload.to_json)}"
   der = key.sign(OpenSSL::Digest.new("SHA256"), signing_input)
   # JWT wants the raw 64-byte r||s signature, OpenSSL returns DER.
@@ -135,6 +137,11 @@ def check_api(key_id, issuer, key, bundle_id)
       fail_with("App record missing", "The API key works, but App Store Connect has no app with bundle ID #{bundle_id}. Create it under Apps › + › New App with exactly this bundle ID (guide step 2).")
     end
   when 401
+    individual_status, = get("/v1/apps?limit=1", token(key_id, issuer, key, individual: true))
+    if individual_status == 200
+      fail_with("Individual API key", "ASC_KEY_ID and ASC_KEY_P8 are an Individual Key, which can't create signing certificates for the team. Create a Team Key with the Admin role (App Store Connect › Users and Access › Integrations › App Store Connect API › Team Keys) and put its Key ID, the Issuer ID above that table and its .p8 into the three ASC_ secrets.")
+      return
+    end
     fail_with("API key rejected", "Apple rejected the API key (#{apple_error(body)}). The Key ID, Issuer ID and .p8 file don't belong together, or the key was revoked. In App Store Connect › Users and Access › Integrations › App Store Connect API › Team Keys, check that ASC_KEY_ID matches the Key ID column of the key whose .p8 is in ASC_KEY_P8, and that ASC_ISSUER_ID matches the Issuer ID above the table. Keys under Individual Keys don't work here; use a Team Key.")
     return
   when 403
