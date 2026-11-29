@@ -102,6 +102,11 @@ public struct WaveConfig: Codable, Sendable {
     public var hpGrowth: Double
     public var damageGrowth: Double
     public var coinGrowth: Double
+    /// Bosses may scale more slowly than the normal stream, so early bosses
+    /// stay a firm gate while late ones remain beatable. Defaults to the
+    /// normal growth.
+    public var bossHpGrowth: Double?
+    public var bossDamageGrowth: Double?
 }
 
 public struct AbilityDef: Codable, Sendable {

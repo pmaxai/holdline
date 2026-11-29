@@ -16,12 +16,14 @@ public enum Formulas {
     }
 
     public static func enemyHP(_ def: EnemyDef, wave: Int, battlefield: Int, balance: Balance) -> Double {
-        def.hp * pow(balance.waves.hpGrowth, Double(wave - 1))
+        let growth = (def.isBoss == true ? balance.waves.bossHpGrowth : nil) ?? balance.waves.hpGrowth
+        return def.hp * pow(growth, Double(wave - 1))
             * pow(balance.economy.battlefieldEnemyMultiplier, Double(battlefield - 1))
     }
 
     public static func enemyDamage(_ def: EnemyDef, wave: Int, battlefield: Int, balance: Balance) -> Double {
-        def.damage * pow(balance.waves.damageGrowth, Double(wave - 1))
+        let growth = (def.isBoss == true ? balance.waves.bossDamageGrowth : nil) ?? balance.waves.damageGrowth
+        return def.damage * pow(growth, Double(wave - 1))
             * pow(balance.economy.battlefieldEnemyMultiplier, Double(battlefield - 1))
     }
 

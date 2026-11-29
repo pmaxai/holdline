@@ -34,13 +34,19 @@ def boss(b, hp=None, damage=None, speed=None):
             if damage is not None: e["damage"] = damage
             if speed is not None: e["speed"] = speed
 
+def boss_growth(b, hp=None, damage=None):
+    if hp is not None: b["waves"]["bossHpGrowth"] = hp
+    if damage is not None: b["waves"]["bossDamageGrowth"] = damage
+
+V4 = lambda b: enemy_growth(b, 1.06, 1.04)
+
 VARIANTS = {
-    "v4-enemy-106": lambda b: enemy_growth(b, 1.06, 1.04),
-    "v7-v4-boss1500": lambda b: (enemy_growth(b, 1.06, 1.04), boss(b, hp=1500)),
-    "v8-1065-boss1200-dmg20": lambda b: (enemy_growth(b, 1.065, 1.045), boss(b, hp=1200, damage=20)),
-    "v9-106-1045-ws-01": lambda b: (enemy_growth(b, 1.06, 1.045), growth(b, -0.01)),
-    "v10-v4-ws-02": lambda b: (enemy_growth(b, 1.06, 1.04), growth(b, -0.02)),
-    "v11-1062-boss1400-dmg24": lambda b: (enemy_growth(b, 1.062, 1.042), boss(b, hp=1400, damage=24)),
+    "r3a-boss105-2000": lambda b: (V4(b), boss_growth(b, hp=1.05), boss(b, hp=2000)),
+    "r3b-boss1045-2350": lambda b: (V4(b), boss_growth(b, hp=1.045), boss(b, hp=2350)),
+    "r3c-boss104-2800": lambda b: (V4(b), boss_growth(b, hp=1.04), boss(b, hp=2800)),
+    "r3d-ws02-boss105-2000": lambda b: (V4(b), growth(b, -0.02), boss_growth(b, hp=1.05), boss(b, hp=2000)),
+    "r3e-boss1045-2350-dmg1035": lambda b: (V4(b), boss_growth(b, hp=1.045, damage=1.035), boss(b, hp=2350)),
+    "r3f-ws01-boss1045-2350": lambda b: (V4(b), growth(b, -0.01), boss_growth(b, hp=1.045), boss(b, hp=2350)),
 }
 
 def main(out):
