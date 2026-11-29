@@ -10,6 +10,11 @@ import Foundation
 ///     Workshop cost   = base × growth^L
 ///     Repeatable time = T0 × 1.35^L
 public enum Formulas {
+    /// Rounds down, ignoring floating-point noise (400 × 1.4² is 784, not 783.999…).
+    static func floorSafe(_ value: Double) -> Double {
+        (value * (1 + 1e-12) + 1e-9).rounded(.down)
+    }
+
     public static func enemyHP(_ def: EnemyDef, wave: Int, battlefield: Int, balance: Balance) -> Double {
         def.hp * pow(balance.waves.hpGrowth, Double(wave - 1))
             * pow(balance.economy.battlefieldEnemyMultiplier, Double(battlefield - 1))
@@ -28,27 +33,27 @@ public enum Formulas {
     /// Scrap paid at the end of a run that reached `wave`.
     public static func scrapForRun(wave: Int, battlefield: Int, scrapBonus: Double, balance: Balance) -> Double {
         guard wave > 0 else { return 0 }
-        let base = (balance.economy.scrapCoefficient * pow(Double(wave), balance.economy.scrapExponent)).rounded(.down)
+        let base = floorSafe(balance.economy.scrapCoefficient * pow(Double(wave), balance.economy.scrapExponent))
         let field = pow(balance.economy.battlefieldScrapMultiplier, Double(battlefield - 1))
-        return (base * field * (1 + scrapBonus)).rounded(.down)
+        return floorSafe(base * field * (1 + scrapBonus))
     }
 
     /// Coins for in-run upgrade level `level` (0-based: the first purchase is level 0).
     public static func inRunCost(level: Int, balance: Balance) -> Double {
-        (balance.inRunCost.base * pow(balance.inRunCost.growth, Double(level))).rounded(.down)
+        floorSafe(balance.inRunCost.base * pow(balance.inRunCost.growth, Double(level)))
     }
 
     /// Scrap for workshop level `level` (0-based).
     public static func workshopCost(_ def: WorkshopDef, level: Int) -> Double {
-        (def.baseCost * pow(def.growth, Double(level))).rounded(.down)
+        floorSafe(def.baseCost * pow(def.growth, Double(level)))
     }
 
     public static func researchCost(_ def: ResearchDef, level: Int) -> Double {
-        (def.cost * pow(def.costGrowth ?? 1, Double(level))).rounded(.down)
+        floorSafe(def.cost * pow(def.costGrowth ?? 1, Double(level)))
     }
 
     public static func researchTime(_ def: ResearchDef, level: Int) -> Double {
-        (def.time * pow(def.timeGrowth ?? 1, Double(level))).rounded(.down)
+        floorSafe(def.time * pow(def.timeGrowth ?? 1, Double(level)))
     }
 
     public static func enemiesInWave(_ wave: Int, balance: Balance) -> Int {
