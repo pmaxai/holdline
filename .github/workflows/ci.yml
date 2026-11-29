@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Game rules (tests + balancing bot)
+    runs-on: ubuntu-24.04
+    container: swift:6.2
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Packages/HoldlineCore
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build -c release
+      - name: Unit tests
+        run: swift test
+      - name: Balancing bot
+        run: |
+          swift run -c release BalanceBot --runs 1000 --report bot-report.md
+          cat bot-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balancing-bot-report
+          path: Packages/HoldlineCore/bot-report.md
+          if-no-files-found: ignore
