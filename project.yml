@@ -4,7 +4,7 @@
 name: Holdline
 
 options:
-  bundleIdPrefix: com.pmaxai
+  bundleIdPrefix: com.antalyse
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
@@ -65,7 +65,7 @@ targets:
       - target: Holdline
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.pmaxai.holdline.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.antalyse.holdline.uitests
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         TEST_TARGET_NAME: Holdline
