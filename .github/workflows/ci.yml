@@ -110,3 +110,40 @@ jobs:
           name: screenshots-${{ matrix.label }}
           path: screenshots
           if-no-files-found: ignore
+
+  release:
+    name: Release build (device, unsigned)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Holdline.xcodeproj -scheme Holdline -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Holdline.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: Check the app bundle
+        run: |
+          plist=build/Holdline.xcarchive/Products/Applications/Holdline.app/Info.plist
+          expected=$(sed -n 's/^APP_BUNDLE_ID *= *//p' Config/App.xcconfig)
+          for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName; do
+            echo "$key = $(/usr/libexec/PlistBuddy -c "Print :$key" "$plist" 2>/dev/null)"
+          done
+          actual=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$plist")
+          if [ "$actual" != "$expected" ]; then
+            echo "::error title=Bundle ID::The Release build uses $actual, Config/App.xcconfig says $expected."
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$plist" >/dev/null \
+            || { echo "::error title=App icon::The Release build has no app icon entry."; exit 1; }
