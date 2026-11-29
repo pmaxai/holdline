@@ -1,9 +1,14 @@
 name: TestFlight
 
 # Builds the app and uploads it to TestFlight.
-# Run it from the Actions tab ("Run workflow"), or push a tag like v1.0.0.
+# Runs on its own after every successful CI run on main. It can also be
+# started from the Actions tab ("Run workflow") or by pushing a tag like v1.0.0.
 # Setup (one time): docs/RELEASING.md lists the secrets this needs.
 on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       changelog:
@@ -26,6 +31,12 @@ concurrency:
 jobs:
   testflight:
     name: Build and upload
+    # After CI: only when CI passed for a change that landed on main
+    # (a push or a manual CI run, never a pull request).
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request')
     runs-on: macos-26
     timeout-minutes: 90
     env:
@@ -42,6 +53,9 @@ jobs:
       FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # After CI, build exactly the commit CI tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Check secrets
         run: |

@@ -4,7 +4,7 @@ This is the technical reference for the TestFlight workflow. The step-by-step gu
 
 ## How a build reaches TestFlight
 
-1. **TestFlight** workflow (`.github/workflows/testflight.yml`) runs on a macOS 26 runner with Xcode 26.
+1. **TestFlight** workflow (`.github/workflows/testflight.yml`) starts on its own when **CI** passes on `main`, and builds exactly the commit CI tested. It runs on a macOS 26 runner with Xcode 26.
 2. It generates the Xcode project with XcodeGen.
 3. `fastlane ios beta`:
    - reads the bundle ID from `Config/App.xcconfig`;
@@ -34,8 +34,11 @@ The API key needs the **Admin** role, because match creates the distribution cer
 
 ## Running it
 
-- **Actions › TestFlight › Run workflow.** Optional fields: *What to test* (shown to testers) and *Recreate the provisioning profile* (tick this after you change capabilities on the App ID).
+- **Automatically:** every change that lands on `main` and passes CI is uploaded. If CI fails, nothing is uploaded. Changes that only touch `docs/` or Markdown files don't run CI, so they don't upload either.
+- **By hand:** **Actions › TestFlight › Run workflow.** Optional fields: *What to test* (shown to testers) and *Recreate the provisioning profile* (tick this after you change capabilities on the App ID).
 - Or push a tag: `git tag v1.0.0 && git push origin v1.0.0`.
+
+If several changes land while a build is running, the next run builds the newest one and the ones in between are skipped.
 
 To ship a new version to the App Store, raise `MARKETING_VERSION` in `Config/App.xcconfig` first (for example 1.0.1 or 1.1.0). Build numbers go up on their own.
 
