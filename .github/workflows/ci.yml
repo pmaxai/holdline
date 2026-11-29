@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: ["main", "claude/**"]
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
   workflow_dispatch:
 
@@ -25,13 +26,119 @@ jobs:
         run: swift build -c release
       - name: Unit tests
         run: swift test
-      - name: Balancing bot
+      - name: Balancing bot (1,000 runs per profile, must hit pacing targets ±20%)
         run: |
-          swift run -c release BalanceBot --runs 1000 --report bot-report.md
-          cat bot-report.md >> "$GITHUB_STEP_SUMMARY"
+          swift run -c release BalanceBot --runs 1000 --report bot-report.md --strict
+      - name: Report
+        if: always()
+        run: cat bot-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  app:
+    name: iOS app (${{ matrix.label }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: iphone-6.9
+            device_type: com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max
+          - label: ipad-13
+            device_type: com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+          fastlane lanes
+
+      - name: Simulator
+        id: sim
+        run: |
+          runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]]; print(sorted(r, key=lambda x: [int(p) for p in x["version"].split(".")])[-1]["identifier"])')
+          udid=$(xcrun simctl create "CI ${{ matrix.label }}" "${{ matrix.device_type }}" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Holdline.xcodeproj -scheme Holdline \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: UI smoke test
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project Holdline.xcodeproj -scheme Holdline \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:HoldlineUITests/ScreenshotTests/testFirstLaunchStartsABattle \
+            | xcbeautify --renderer github-actions
+
+      - name: App Store screenshots
+        run: |
+          set -o pipefail
+          for lang in en de; do
+            TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" \
+            TEST_RUNNER_SCREENSHOT_DEVICE="${{ matrix.label }}" \
+            TEST_RUNNER_SCREENSHOT_LANGUAGE="$lang" \
+            xcodebuild test-without-building \
+              -project Holdline.xcodeproj -scheme Holdline \
+              -destination "id=${{ steps.sim.outputs.udid }}" \
+              -derivedDataPath build/DerivedData \
+              -only-testing:HoldlineUITests/ScreenshotTests/testScreenshots \
+              | xcbeautify --renderer github-actions
+          done
+          find screenshots -name '*.png' | sort
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: balancing-bot-report
-          path: Packages/HoldlineCore/bot-report.md
+          name: screenshots-${{ matrix.label }}
+          path: screenshots
           if-no-files-found: ignore
+
+  publish-screenshots:
+    # Development aid: copies screenshots to the ci/screenshots branch so they
+    # can be reviewed without downloading artifacts.
+    name: Publish screenshots to ci/screenshots
+    needs: app
+    if: always() && startsWith(github.ref_name, 'claude/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screenshots-*
+          path: /tmp/shots
+          merge-multiple: true
+      - name: Push
+        run: |
+          [ -d /tmp/shots ] || { echo "No screenshots"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin ci/screenshots 2>/dev/null; then
+            git checkout -B ci/screenshots FETCH_HEAD
+          else
+            git checkout --orphan ci/screenshots
+            git rm -rfq .
+          fi
+          rm -rf shots && mkdir -p shots && cp -R /tmp/shots/. shots/
+          echo "${GITHUB_SHA}" > shots/SOURCE_COMMIT
+          git add -A shots
+          git commit -qm "Screenshots for ${GITHUB_SHA::7}" || exit 0
+          git push origin ci/screenshots

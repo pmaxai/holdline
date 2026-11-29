@@ -1,0 +1,607 @@
+import Foundation
+import SwiftUI
+import HoldlineCore
+
+enum AppTab: Hashable {
+    case battle, workshop, lab, army, store
+}
+
+enum ActiveSheet: Identifiable {
+    case missions
+    case settings
+    case welcomeBack(OfflineEarnings)
+    case starterPack
+    case charter
+
+    var id: String {
+        switch self {
+        case .missions: return "missions"
+        case .settings: return "settings"
+        case .welcomeBack: return "welcomeBack"
+        case .starterPack: return "starterPack"
+        case .charter: return "charter"
+        }
+    }
+}
+
+struct RunSummary: Identifiable {
+    let id = UUID()
+    let result: RunResult
+    let rewards: RunRewards
+    let bestWave: Int
+    let suggestion: WorkshopKind?
+    let recovered: Bool
+}
+
+struct Toast: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    let systemImage: String
+}
+
+/// The app's single source of truth: permanent progress (`meta`), the battle,
+/// and the services around them.
+@MainActor
+@Observable
+final class AppModel {
+    private(set) var meta: MetaGame
+    let battle = BattleController()
+    let store = StoreService()
+    let gameCenter = GameCenterService()
+
+    var tab: AppTab = .battle
+    var sheet: ActiveSheet?
+    var summary: RunSummary?
+    var toast: Toast?
+    var now = Date()
+    var barrageAiming = false
+    var showRetreatConfirm = false
+    var newRecordThisRun = false
+    private(set) var runStartBest = 0
+    private(set) var storeMessage: String?
+
+    @ObservationIgnored let notifications = NotificationService()
+    @ObservationIgnored let audio = AudioEngine()
+    @ObservationIgnored let haptics = Haptics()
+    @ObservationIgnored let demo: DemoMode?
+    @ObservationIgnored private let persistence: Persistence
+    @ObservationIgnored private var pendingBalance: Balance?
+    @ObservationIgnored private var clock: Timer?
+    @ObservationIgnored private var lastSave = Date.distantPast
+    @ObservationIgnored private var started = false
+    @ObservationIgnored private var toastTask: Task<Void, Never>?
+
+    init(demo: DemoMode? = DemoMode.fromLaunchArguments()) {
+        self.demo = demo
+        let persistence = Persistence(enabled: demo == nil)
+        self.persistence = persistence
+        let bundled = BalanceLoader.bundled()
+        let balance = BalanceLoader.choose(bundled: bundled, remoteData: persistence.cachedRemoteBalance())
+        let now = Date()
+        let save: SaveData
+        if let demo {
+            save = demo.makeSave(now: now, balance: balance)
+        } else {
+            save = persistence.load() ?? SaveData(now: now)
+        }
+        meta = MetaGame(save: save, balance: balance)
+        if let demo { tab = demo.tab }
+        wire()
+    }
+
+    var balance: Balance { meta.balance }
+    var save: SaveData { meta.save }
+    var settings: HoldlineCore.Settings { meta.save.settings }
+    var tutorial: TutorialStep { meta.save.tutorial }
+
+    // MARK: - Lifecycle
+
+    func start() {
+        guard !started else { return }
+        started = true
+        applySettings()
+        audio.start()
+        store.start()
+        if demo == nil { gameCenter.start() }
+        now = Date()
+        meta.observe(now)
+
+        if let abandoned = meta.save.abandonedRun, demo == nil {
+            meta.save.abandonedRun = nil
+            presentRunEnd(result: abandoned, recovered: true)
+        }
+        meta.completeFinishedResearch(now: now)
+        meta.refreshDaily(now: now)
+        if demo == nil, meta.hasOfflineToCollect(now: now) {
+            sheet = .welcomeBack(meta.pendingOffline(now: now))
+        } else {
+            meta.markActive(now: now)
+        }
+        if summary == nil { startRun() }
+        if let demo, let sheet = demo.sheet { self.sheet = sheet }
+
+        clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
+        }
+        persist()
+        if demo == nil {
+            Task { await fetchRemoteBalance() }
+        }
+    }
+
+    func enterBackground() {
+        battle.pause()
+        guard demo == nil else { return }
+        meta.markActive(now: Date())
+        persist()
+        notifications.reschedule(meta: meta, now: Date())
+    }
+
+    func enterForeground() {
+        guard started else { return }
+        now = Date()
+        meta.observe(now)
+        let finished = meta.completeFinishedResearch(now: now)
+        if !finished.isEmpty { announceResearch(finished) }
+        meta.refreshDaily(now: now)
+        if demo == nil, sheet == nil, summary == nil, meta.hasOfflineToCollect(now: now) {
+            sheet = .welcomeBack(meta.pendingOffline(now: now))
+        } else {
+            meta.markActive(now: now)
+        }
+        notifications.clearDelivered()
+        audio.resume()
+        battle.resume()
+    }
+
+    private func tick() {
+        now = Date()
+        let trusted = meta.trusted(now)
+        if meta.save.researchJobs.contains(where: { $0.endsAt <= trusted }) {
+            let finished = meta.completeFinishedResearch(now: now)
+            announceResearch(finished)
+            persist()
+        }
+        if meta.save.missions.day != meta.dayKey(now) {
+            meta.refreshDaily(now: now)
+        }
+        if now.timeIntervalSince(lastSave) > 30 {
+            meta.markActive(now: now)
+            persist()
+        }
+    }
+
+    private func persist() {
+        guard demo == nil else { return }
+        if battle.isRunning, let sim = battle.sim, sim.state != .finished {
+            meta.save.abandonedRun = sim.result
+        } else {
+            meta.save.abandonedRun = nil
+        }
+        meta.save.updatedAt = Date()
+        persistence.save(meta.save)
+        lastSave = Date()
+    }
+
+    private func wire() {
+        battle.onEvents = { [weak self] events in self?.handle(events) }
+        battle.onStateChange = { [weak self] state in self?.battleStateChanged(state) }
+        battle.onHUD = { [weak self] hud in self?.hudChanged(hud) }
+        store.onConsumable = { [weak self] productID, transactionID in
+            guard let self else { return }
+            if self.meta.applyConsumable(productID: productID, transactionID: transactionID) {
+                let gems = self.balance.productDef(productID)?.gems ?? 0
+                self.showToast(String(localized: "+\(gems) gems"), systemImage: "diamond.fill")
+                self.persist()
+            }
+        }
+        store.onEntitlements = { [weak self] owned in
+            guard let self else { return }
+            let hadStarter = self.meta.save.starterPackGranted
+            let hadCharter = self.meta.save.ownsCharter
+            self.meta.applyEntitlements(owned)
+            if !hadStarter && self.meta.save.starterPackGranted {
+                self.showToast(String(localized: "Starter Pack unlocked"), systemImage: "gift.fill")
+            }
+            if !hadCharter && self.meta.save.ownsCharter {
+                self.showToast(String(localized: "Commander's Charter active"), systemImage: "seal.fill")
+            }
+            self.battle.speed = self.meta.gameSpeed
+            self.persist()
+        }
+        persistence.onCloudChange = { [weak self] remote in
+            guard let self else { return }
+            if SaveCoding.resolve(local: self.meta.save, remote: remote) == remote, remote != self.meta.save {
+                self.meta.save = remote
+                self.applySettings()
+            }
+        }
+    }
+
+    private func fetchRemoteBalance() async {
+        guard let data = await RemoteBalance.fetch() else { return }
+        persistence.storeRemoteBalance(data)
+        let chosen = BalanceLoader.choose(bundled: BalanceLoader.bundled(), remoteData: data)
+        if chosen.version > meta.balance.version {
+            pendingBalance = chosen
+        }
+    }
+
+    // MARK: - Runs
+
+    func startRun() {
+        if let pendingBalance {
+            meta.updateBalance(pendingBalance)
+            self.pendingBalance = nil
+        }
+        summary = nil
+        barrageAiming = false
+        newRecordThisRun = false
+        runStartBest = meta.bestWave
+        var setup = meta.runSetup(seed: demo?.seed ?? UInt64.random(in: 1...UInt64.max))
+        var prewarm = 0.0
+        if let demo {
+            setup.startWave = demo.startWave
+            prewarm = demo.prewarmSeconds
+        }
+        battle.start(
+            balance: meta.balance,
+            setup: setup,
+            speed: meta.gameSpeed,
+            autoCast: settings.autoCast,
+            prewarmSeconds: prewarm
+        )
+    }
+
+    func retreat() {
+        battle.retreat()
+    }
+
+    var canRevive: Bool {
+        guard let sim = battle.sim else { return false }
+        return sim.state == .defeated && sim.revivesUsed == 0
+    }
+
+    func revive() {
+        guard canRevive else { return }
+        guard meta.buyRevive() else {
+            showToast(String(localized: "Not enough gems"), systemImage: "diamond")
+            return
+        }
+        _ = battle.revive()
+        persist()
+    }
+
+    func acceptDefeat() {
+        battle.endRun()
+    }
+
+    private func battleStateChanged(_ state: RunState) {
+        switch state {
+        case .defeated:
+            audio.play(.defeat)
+            haptics.warning()
+            barrageAiming = false
+        case .finished:
+            guard let sim = battle.sim else { return }
+            battle.stop()
+            presentRunEnd(result: sim.result, recovered: false)
+        case .running:
+            break
+        }
+    }
+
+    private func presentRunEnd(result: RunResult, recovered: Bool) {
+        let rewards = meta.finishRun(result, now: Date())
+        if meta.save.tutorial < .openWorkshop {
+            meta.save.tutorial = .openWorkshop
+        }
+        gameCenter.submit(bestWave: meta.bestWave)
+        summary = RunSummary(
+            result: result,
+            rewards: rewards,
+            bestWave: meta.bestWave,
+            suggestion: suggestedWorkshopUpgrade(),
+            recovered: recovered
+        )
+        persist()
+    }
+
+    /// Called from the run summary.
+    func continueAfterSummary(openWorkshop: Bool) {
+        summary = nil
+        if openWorkshop {
+            tab = .workshop
+        } else {
+            tab = .battle
+            startRun()
+        }
+        if meta.shouldOfferStarterPack, store.product(StoreService.starterPackID) != nil {
+            meta.save.starterPackOffered = true
+            sheet = .starterPack
+        }
+    }
+
+    func suggestedWorkshopUpgrade() -> WorkshopKind? {
+        let priority: [WorkshopKind] = [
+            .troopDamage, .troopHP, .bastionHP, .attackSpeed, .fieldCap, .scrapPerRun,
+            .critChance, .turretDamage, .bastionRegen, .coinsPerKill, .startingCoins,
+        ]
+        let affordable = priority.filter { meta.canBuyWorkshop($0, amount: .one) }
+        return affordable.min { meta.workshopPurchase($0, amount: .one).cost < meta.workshopPurchase($1, amount: .one).cost }
+    }
+
+    // MARK: - Battle actions
+
+    func buyInRun(_ kind: InRunUpgradeKind) {
+        if battle.buy(kind), meta.save.tutorial <= .buyUpgrade {
+            meta.save.tutorial = .finishFirstRun
+        }
+    }
+
+    func tapAbility(_ kind: AbilityKind) {
+        if kind == .barrage {
+            if barrageAiming {
+                barrageAiming = false
+                battle.cast(.barrage)
+            } else if battle.sim?.canCast(.barrage) == true {
+                barrageAiming = true
+            }
+            battle.scene?.aiming = barrageAiming
+        } else {
+            battle.cast(kind)
+        }
+    }
+
+    func dropBarrage(at position: Double) {
+        guard barrageAiming else { return }
+        barrageAiming = false
+        battle.scene?.aiming = false
+        battle.cast(.barrage, at: position)
+    }
+
+    func cycleSpeed() {
+        let maxSpeed = meta.maxGameSpeed
+        guard maxSpeed > 1 else {
+            showToast(String(localized: "Research Game speed 2× in the Lab"), systemImage: "forward.fill")
+            return
+        }
+        let next = meta.gameSpeed >= maxSpeed ? 1 : meta.gameSpeed + 1
+        meta.save.gameSpeed = next
+        battle.speed = next
+    }
+
+    private func handle(_ events: [SimEvent]) {
+        for event in events {
+            switch event {
+            case .waveStarted(let wave, let boss):
+                if boss {
+                    audio.play(.bossAlarm)
+                    haptics.boss()
+                } else if wave > 1 {
+                    audio.play(.waveCleared)
+                }
+                if wave > runStartBest, runStartBest > 0, !newRecordThisRun {
+                    newRecordThisRun = true
+                    haptics.record()
+                    showToast(String(localized: "New record: wave \(wave)"), systemImage: "trophy.fill")
+                }
+            case .spawned(_, let type):
+                if case .troop = type { audio.play(.spawn) }
+            case .damaged:
+                audio.play(.hit)
+            case .upgradeBought:
+                audio.play(.upgrade)
+                haptics.upgrade()
+            case .barrageHit:
+                audio.play(.barrage)
+            default:
+                break
+            }
+        }
+    }
+
+    private func hudChanged(_ hud: HUDSnapshot) {
+        if meta.save.tutorial == .firstRun, hud.coins >= 10 {
+            meta.save.tutorial = .buyUpgrade
+        }
+    }
+
+    // MARK: - Workshop
+
+    func buyWorkshop(_ kind: WorkshopKind, amount: BuyAmount) {
+        let levels = meta.buyWorkshop(kind, amount: amount)
+        guard levels > 0 else { return }
+        haptics.upgrade()
+        audio.play(.upgrade)
+        battle.updateWorkshop(meta.workshopBonuses)
+        if meta.save.tutorial == .openWorkshop {
+            meta.save.tutorial = .openLab
+        }
+        persist()
+    }
+
+    // MARK: - Research
+
+    func startResearch(_ kind: ResearchKind) {
+        if meta.freeResearchSlots == 0 {
+            if !meta.save.ownsCharter, !meta.save.charterOffered, store.product(StoreService.charterID) != nil {
+                meta.save.charterOffered = true
+                sheet = .charter
+            } else {
+                showToast(String(localized: "All research slots are busy"), systemImage: "hourglass")
+            }
+            return
+        }
+        guard meta.startResearch(kind, now: Date()) else { return }
+        haptics.upgrade()
+        audio.play(.upgrade)
+        notifications.reschedule(meta: meta, now: Date())
+        if meta.save.tutorial < .done {
+            meta.save.tutorial = .done
+            askForNotifications()
+        }
+        persist()
+    }
+
+    private func askForNotifications() {
+        guard !meta.save.askedForNotifications, demo == nil else { return }
+        meta.save.askedForNotifications = true
+        Task {
+            _ = await notifications.requestAuthorization()
+            notifications.reschedule(meta: meta, now: Date())
+        }
+    }
+
+    func speedUp(_ kind: ResearchKind) {
+        guard meta.speedUp(kind, now: Date()) else {
+            showToast(String(localized: "Not enough gems"), systemImage: "diamond")
+            return
+        }
+        announceResearch([kind])
+        notifications.reschedule(meta: meta, now: Date())
+        persist()
+    }
+
+    func buyResearchSlot() {
+        guard meta.buyResearchSlot() else {
+            showToast(String(localized: "Not enough gems"), systemImage: "diamond")
+            return
+        }
+        showToast(String(localized: "New research slot"), systemImage: "plus.square.fill")
+        persist()
+    }
+
+    private func announceResearch(_ kinds: [ResearchKind]) {
+        guard let first = kinds.first else { return }
+        let name = String(localized: first.name)
+        showToast(String(localized: "Research finished: \(name)"), systemImage: "flask.fill")
+        battle.updateWorkshop(meta.workshopBonuses)
+        battle.speed = meta.gameSpeed
+    }
+
+    // MARK: - Daily
+
+    func claimMission(_ index: Int) {
+        let gems = meta.claimMission(at: index)
+        guard gems > 0 else { return }
+        haptics.upgrade()
+        showToast(String(localized: "+\(gems) gems"), systemImage: "diamond.fill")
+        persist()
+    }
+
+    func claimMissionBonus() {
+        let gems = meta.claimMissionBonus()
+        guard gems > 0 else { return }
+        haptics.record()
+        showToast(String(localized: "+\(gems) gems"), systemImage: "diamond.fill")
+        persist()
+    }
+
+    func claimLoginReward() {
+        guard meta.claimLoginReward(now: Date()) != nil else { return }
+        haptics.record()
+        persist()
+    }
+
+    var missionBadge: Int {
+        meta.unclaimedMissionCount + (meta.loginRewardAvailable(now: now) ? 1 : 0)
+    }
+
+    func collectOffline(doubled: Bool) {
+        let amount = meta.collectOffline(now: Date(), doubled: doubled)
+        sheet = nil
+        if amount > 0 {
+            showToast(String(localized: "+\(BigNumber.format(amount)) Scrap"), systemImage: "gearshape.2.fill")
+        }
+        persist()
+    }
+
+    // MARK: - Store
+
+    func buy(_ productID: String) async {
+        storeMessage = nil
+        switch await store.purchase(productID) {
+        case .success:
+            if sheet?.id == "starterPack" || sheet?.id == "charter" { sheet = nil }
+        case .pending:
+            storeMessage = String(localized: "Your purchase is waiting for approval.")
+        case .cancelled:
+            break
+        case .failed:
+            storeMessage = String(localized: "The purchase didn't go through. Please try again.")
+        }
+    }
+
+    func restorePurchases() async {
+        let ok = await store.restore()
+        showToast(
+            ok ? String(localized: "Purchases restored") : String(localized: "Couldn't reach the App Store"),
+            systemImage: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+        )
+    }
+
+    func buyOverclock() {
+        if meta.buyOverclock() {
+            showToast(String(localized: "Overclock ready: 2× Scrap next run"), systemImage: "bolt.circle.fill")
+            persist()
+        } else if !meta.save.overclockNextRun {
+            showToast(String(localized: "Not enough gems"), systemImage: "diamond")
+        }
+    }
+
+    func buySkin(_ id: String) {
+        if meta.buySkin(id) {
+            equipSkin(id)
+        } else {
+            showToast(String(localized: "Not enough gems"), systemImage: "diamond")
+        }
+    }
+
+    func equipSkin(_ id: String) {
+        meta.equipSkin(id)
+        battle.scene?.skin = meta.equippedSkin
+        persist()
+    }
+
+    // MARK: - Settings
+
+    func updateSettings(_ change: (inout HoldlineCore.Settings) -> Void) {
+        change(&meta.save.settings)
+        applySettings()
+        persist()
+        notifications.reschedule(meta: meta, now: Date())
+    }
+
+    private func applySettings() {
+        let settings = meta.save.settings
+        audio.soundEnabled = settings.sound
+        audio.musicEnabled = settings.music && demo == nil
+        haptics.enabled = settings.haptics
+        battle.setAutoCast(settings.autoCast)
+        battle.scene?.showDamageNumbers = settings.damageNumbers
+        battle.scene?.reduceMotion = settings.reduceMotion
+        battle.scene?.skin = meta.equippedSkin
+    }
+
+    func configure(scene: BattleScene) {
+        battle.scene = scene
+        scene.onTapLane = { [weak self] position in self?.dropBarrage(at: position) }
+        applySettings()
+        if let sim = battle.sim { scene.reset(for: sim) }
+    }
+
+    var isCloudAvailable: Bool { persistence.isCloudAvailable }
+
+    // MARK: - Toasts
+
+    func showToast(_ text: String, systemImage: String) {
+        toast = Toast(text: text, systemImage: systemImage)
+        toastTask?.cancel()
+        toastTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 2_400_000_000)
+            guard !Task.isCancelled else { return }
+            self?.toast = nil
+        }
+    }
+}

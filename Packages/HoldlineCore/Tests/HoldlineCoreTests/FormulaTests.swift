@@ -33,12 +33,21 @@ final class FormulaTests: XCTestCase {
         XCTAssertEqual(Formulas.workshopCost(cap, level: 2), (200 * 1.6 * 1.6).rounded(.down))
     }
 
+    func testBossesUseTheirOwnGrowthWhenSet() {
+        var tuned = balance
+        tuned.waves.bossHpGrowth = 1.03
+        let boss = tuned.enemyDef(.monolith)
+        XCTAssertEqual(Formulas.enemyHP(boss, wave: 11, battlefield: 1, balance: tuned), boss.hp * pow(1.03, 10), accuracy: 0.001)
+        let drone = tuned.enemyDef(.drone)
+        XCTAssertEqual(Formulas.enemyHP(drone, wave: 11, battlefield: 1, balance: tuned), drone.hp * pow(tuned.waves.hpGrowth, 10), accuracy: 0.001)
+    }
+
     func testEnemyScaling() {
         let drone = balance.enemyDef(.drone)
         XCTAssertEqual(Formulas.enemyHP(drone, wave: 1, battlefield: 1, balance: balance), 30, accuracy: 0.0001)
-        XCTAssertEqual(Formulas.enemyHP(drone, wave: 11, battlefield: 1, balance: balance), 30 * pow(1.07, 10), accuracy: 0.0001)
+        XCTAssertEqual(Formulas.enemyHP(drone, wave: 11, battlefield: 1, balance: balance), 30 * pow(balance.waves.hpGrowth, 10), accuracy: 0.0001)
         XCTAssertEqual(Formulas.enemyHP(drone, wave: 1, battlefield: 2, balance: balance), 120, accuracy: 0.0001)
-        XCTAssertEqual(Formulas.enemyDamage(drone, wave: 3, battlefield: 1, balance: balance), 4 * 1.05 * 1.05, accuracy: 0.0001)
+        XCTAssertEqual(Formulas.enemyDamage(drone, wave: 3, battlefield: 1, balance: balance), 4 * pow(balance.waves.damageGrowth, 2), accuracy: 0.0001)
         XCTAssertEqual(Formulas.enemyCoins(drone, wave: 2, balance: balance), 1.04, accuracy: 0.0001)
     }
 

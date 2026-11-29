@@ -43,8 +43,8 @@
     "bossEvery": 10,
     "bossWaveStreamFactor": 0.5,
     "bossSpawnDelay": 3,
-    "hpGrowth": 1.07,
-    "damageGrowth": 1.05,
+    "hpGrowth": 1.06,
+    "damageGrowth": 1.04,
     "coinGrowth": 1.04
   },
   "abilities": [
