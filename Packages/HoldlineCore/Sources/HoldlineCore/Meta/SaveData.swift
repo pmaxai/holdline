@@ -140,6 +140,9 @@ public struct SaveData: Codable, Sendable, Equatable {
     public var tutorial: TutorialStep = .firstRun
     public var askedForNotifications = false
     public var askedForGameCenter = false
+    /// Snapshot of the run in progress. If the app is closed mid-run, the next
+    /// launch pays it out as a retreat, so nothing earned is lost.
+    public var abandonedRun: RunResult?
 
     public init(now: Date) {
         createdAt = now
@@ -156,6 +159,7 @@ public struct SaveData: Codable, Sendable, Equatable {
         case lastActiveAt, clockHighWater
         case processedTransactions, ownsStarterPack, ownsCharter, starterPackGranted, starterPackOffered, charterOffered
         case skinsOwned, equippedSkin, settings, tutorial, askedForNotifications, askedForGameCenter
+        case abandonedRun
     }
 
     /// Tolerant decoding: fields added in later versions fall back to defaults,
@@ -214,6 +218,7 @@ public struct SaveData: Codable, Sendable, Equatable {
         tutorial = value(.tutorial, TutorialStep.firstRun)
         askedForNotifications = value(.askedForNotifications, false)
         askedForGameCenter = value(.askedForGameCenter, false)
+        abandonedRun = (try? c.decodeIfPresent(RunResult.self, forKey: .abandonedRun)) ?? nil
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -257,6 +262,7 @@ public struct SaveData: Codable, Sendable, Equatable {
         try c.encode(tutorial, forKey: .tutorial)
         try c.encode(askedForNotifications, forKey: .askedForNotifications)
         try c.encode(askedForGameCenter, forKey: .askedForGameCenter)
+        try c.encodeIfPresent(abandonedRun, forKey: .abandonedRun)
     }
 }
 

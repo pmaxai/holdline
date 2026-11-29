@@ -49,6 +49,8 @@ struct Trace {
     var firstRunMinutes = 0.0
     var gemsEarned = 0
     var researchDoneDay: [ResearchKind: Int] = [:]
+    var bossDeaths = 0
+    var deaths = 0
 }
 
 let targets: [Target] = [
@@ -184,6 +186,10 @@ func simulatePlayer(profile: Profile, seed: UInt64, balance: Balance) -> Trace {
                 meta.markActive(now: now)
                 trace.runs += 1
                 trace.runMinutes.append(result.realSeconds / 60)
+                if !result.retreated {
+                    trace.deaths += 1
+                    if Formulas.isBossWave(result.wave, balance: balance) { trace.bossDeaths += 1 }
+                }
                 if trace.runs == 1 {
                     trace.firstRunWave = result.wave
                     trace.firstRunMinutes = result.realSeconds / 60
@@ -251,8 +257,8 @@ lines.append("# Balancing bot report")
 lines.append("")
 lines.append("Balance version \(balance.version). Best wave on battlefield 1, median across simulated players; about \(runsPerProfile) runs per profile. Pass band: target ±\(Int(tolerance * 100))%.")
 lines.append("")
-lines.append("| Profile | Players | Runs | First run | Session 1 | Day 1 | Day 3 | Day 7 | Median run | Gems by day 7 |")
-lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+lines.append("| Profile | Players | Runs | First run | Session 1 | Day 1 | Day 2 | Day 3 | Day 5 | Day 7 | Median run | Ends on boss wave | Gems by day 7 |")
+lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 
 var failures: [String] = []
 var rows: [String] = []
@@ -272,11 +278,14 @@ for profile in profiles {
     let firstMinutes = median(traces.map(\.firstRunMinutes))
     let session1 = median(traces.map { Double($0.session1) })
     let day1 = median(traces.map { Double($0.days[0]) })
+    let day2 = median(traces.map { Double($0.days[1]) })
     let day3 = median(traces.map { Double($0.days[2]) })
+    let day5 = median(traces.map { Double($0.days[4]) })
+    let bossShare = Double(traces.map(\.bossDeaths).reduce(0, +)) / Double(max(1, traces.map(\.deaths).reduce(0, +)))
     let day7 = median(traces.map { Double($0.days[6]) })
     let runLength = median(traces.flatMap(\.runMinutes))
     let gems = median(traces.map { Double($0.gemsEarned) })
-    rows.append("| \(profile.name) | \(traces.count) | \(totalRuns) | wave \(format(first)) in \(format(firstMinutes)) min | \(format(session1)) | \(format(day1)) | \(format(day3)) | \(format(day7)) | \(format(runLength)) min | \(format(gems)) |")
+    rows.append("| \(profile.name) | \(traces.count) | \(totalRuns) | wave \(format(first)) in \(format(firstMinutes)) min | \(format(session1)) | \(format(day1)) | \(format(day2)) | \(format(day3)) | \(format(day5)) | \(format(day7)) | \(format(runLength)) min | \(Int((bossShare * 100).rounded()))% | \(format(gems)) |")
 
     if profile.name == "active" {
         for target in targets {
