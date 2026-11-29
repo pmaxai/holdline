@@ -68,6 +68,10 @@ jobs:
             exit 1
           fi
 
+      - name: Check App Store Connect setup
+        # API key, app record and App ID capabilities, in a few seconds.
+        run: ruby scripts/check_app_store_connect.rb
+
       - name: Generate Xcode project
         run: |
           xcodebuild -version

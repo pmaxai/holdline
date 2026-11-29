@@ -5,14 +5,16 @@ This is the technical reference for the TestFlight workflow. The step-by-step gu
 ## How a build reaches TestFlight
 
 1. **TestFlight** workflow (`.github/workflows/testflight.yml`) starts on its own when **CI** passes on `main`, and builds exactly the commit CI tested. It runs on a macOS 26 runner with Xcode 26.
-2. It generates the Xcode project with XcodeGen.
-3. `fastlane ios beta`:
+2. `scripts/check_app_store_connect.rb` checks the setup in a few seconds: the format of the secrets, that Apple accepts the API key, that the app record exists, that the key may manage certificates, and that the App ID has iCloud. Each problem fails the run with a message that says what to change.
+3. It generates the Xcode project with XcodeGen.
+4. `fastlane ios beta`:
    - reads the bundle ID from `Config/App.xcconfig`;
    - downloads the App Store certificate and provisioning profile with **match** from your private signing repository (on the very first run it creates them);
    - picks the next build number (latest TestFlight build + 1);
-   - archives a Release build with manual signing and exports an `.ipa`;
+   - switches the app target to manual signing with that profile and checks the bundle ID Xcode will use;
+   - archives a Release build and exports an `.ipa`;
    - uploads it to App Store Connect with the API key.
-4. App Store Connect processes the build (usually 5–30 minutes). Internal testers get it automatically if their group has automatic distribution turned on.
+5. App Store Connect processes the build (usually 5–30 minutes). Internal testers get it automatically if their group has automatic distribution turned on.
 
 `ITSAppUsesNonExemptEncryption` is `NO` in `Info.plist`, so builds don't wait on the export-compliance question.
 
