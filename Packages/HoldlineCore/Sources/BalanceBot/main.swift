@@ -116,13 +116,17 @@ func spend(_ meta: inout MetaGame, now: Date, profile: Profile) {
     spendWorkshop(&meta)
 }
 
+var lastRunBossAlive = false
+
 func playRun(_ meta: inout MetaGame, profile: Profile, seed: UInt64) -> RunResult {
     let sim = BattleSimulation(balance: meta.balance, setup: meta.runSetup(seed: seed))
+    lastRunBossAlive = false
     sim.emitsDetailedEvents = false
     sim.speed = meta.maxGameSpeed
     var nextDecision = 0.0
     while sim.state != .finished {
         if sim.state == .defeated {
+            lastRunBossAlive = sim.units.contains { $0.alive && $0.isBoss }
             if profile.revives, sim.revivesUsed == 0, meta.buyRevive() {
                 sim.revive()
             } else {
@@ -188,7 +192,7 @@ func simulatePlayer(profile: Profile, seed: UInt64, balance: Balance) -> Trace {
                 trace.runMinutes.append(result.realSeconds / 60)
                 if !result.retreated {
                     trace.deaths += 1
-                    if Formulas.isBossWave(result.wave, balance: balance) { trace.bossDeaths += 1 }
+                    if lastRunBossAlive { trace.bossDeaths += 1 }
                 }
                 if trace.runs == 1 {
                     trace.firstRunWave = result.wave
@@ -257,7 +261,7 @@ lines.append("# Balancing bot report")
 lines.append("")
 lines.append("Balance version \(balance.version). Best wave on battlefield 1, median across simulated players; about \(runsPerProfile) runs per profile. Pass band: target ±\(Int(tolerance * 100))%.")
 lines.append("")
-lines.append("| Profile | Players | Runs | First run | Session 1 | Day 1 | Day 2 | Day 3 | Day 5 | Day 7 | Median run | Ends on boss wave | Gems by day 7 |")
+lines.append("| Profile | Players | Runs | First run | Session 1 | Day 1 | Day 2 | Day 3 | Day 5 | Day 7 | Median run | Boss alive at defeat | Gems by day 7 |")
 lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 
 var failures: [String] = []

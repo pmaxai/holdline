@@ -27,13 +27,20 @@ def boss_hp(b, hp):
         if e["kind"] == "monolith":
             e["hp"] = hp
 
+def boss(b, hp=None, damage=None, speed=None):
+    for e in b["enemies"]:
+        if e["kind"] == "monolith":
+            if hp is not None: e["hp"] = hp
+            if damage is not None: e["damage"] = damage
+            if speed is not None: e["speed"] = speed
+
 VARIANTS = {
-    "v1-enemy-1065": lambda b: enemy_growth(b, 1.065, 1.045),
-    "v2-workshop-minus02": lambda b: growth(b, -0.02),
-    "v3-both": lambda b: (enemy_growth(b, 1.065, 1.045), growth(b, -0.02)),
     "v4-enemy-106": lambda b: enemy_growth(b, 1.06, 1.04),
-    "v5-enemy-1065-boss1200": lambda b: (enemy_growth(b, 1.065, 1.045), boss_hp(b, 1200)),
-    "v6-workshop-minus02-boss1200": lambda b: (growth(b, -0.02), boss_hp(b, 1200)),
+    "v7-v4-boss1500": lambda b: (enemy_growth(b, 1.06, 1.04), boss(b, hp=1500)),
+    "v8-1065-boss1200-dmg20": lambda b: (enemy_growth(b, 1.065, 1.045), boss(b, hp=1200, damage=20)),
+    "v9-106-1045-ws-01": lambda b: (enemy_growth(b, 1.06, 1.045), growth(b, -0.01)),
+    "v10-v4-ws-02": lambda b: (enemy_growth(b, 1.06, 1.04), growth(b, -0.02)),
+    "v11-1062-boss1400-dmg24": lambda b: (enemy_growth(b, 1.062, 1.042), boss(b, hp=1400, damage=24)),
 }
 
 def main(out):
