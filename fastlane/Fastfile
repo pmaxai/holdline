@@ -110,7 +110,7 @@ platform :ios do
       project: PROJECT,
       scheme: "Holdline",
       configuration: "Release",
-      export_method: "app-store",
+      export_method: "app-store-connect",
       export_options: {
         provisioningProfiles: { bundle_id => profile },
         manageAppVersionAndBuildNumber: false
@@ -121,14 +121,16 @@ platform :ios do
       clean: true
     )
 
+    # A "What to test" note can only be attached after Apple has processed the
+    # build, so wait for processing only when there is a note to attach.
     changelog = (options[:changelog] || ENV["TESTFLIGHT_CHANGELOG"]).to_s.strip
-    changelog = "Build #{build_number} from #{ENV['GITHUB_SHA'].to_s[0, 7]}" if changelog.empty?
-    upload_to_testflight(
+    upload_options = {
       api_key: api_key,
       app_identifier: bundle_id,
-      changelog: changelog,
-      skip_waiting_for_build_processing: true
-    )
+      skip_waiting_for_build_processing: changelog.empty?
+    }
+    upload_options[:changelog] = changelog unless changelog.empty?
+    upload_to_testflight(upload_options)
     UI.success("Uploaded build #{build_number} to TestFlight. It appears in App Store Connect after processing (5–30 minutes).")
   end
 end

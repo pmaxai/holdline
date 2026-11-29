@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       changelog:
-        description: "What to test (shown to testers)"
+        description: "What to test (shown to testers; the run then waits for Apple's processing)"
         type: string
         required: false
         default: ""
@@ -27,7 +27,7 @@ jobs:
   testflight:
     name: Build and upload
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
