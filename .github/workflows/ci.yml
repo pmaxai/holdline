@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: ["main", "claude/**"]
-    paths-ignore: ["docs/**", "**.md"]
+    paths-ignore: ["docs/**", "**.md", "scripts/make_balance_variants.py"]
   pull_request:
   workflow_dispatch:
 

@@ -25,6 +25,14 @@ public struct RunRecord: Codable, Sendable, Equatable {
     public var endedAt: Date
 
     public var scrapPerMinute: Double { scrap / max(1, realSeconds / 60) }
+
+    public init(wave: Int, battlefield: Int, scrap: Double, realSeconds: Double, endedAt: Date) {
+        self.wave = wave
+        self.battlefield = battlefield
+        self.scrap = scrap
+        self.realSeconds = realSeconds
+        self.endedAt = endedAt
+    }
 }
 
 public struct Mission: Codable, Sendable, Equatable, Identifiable {
@@ -35,6 +43,15 @@ public struct Mission: Codable, Sendable, Equatable, Identifiable {
     public var progress: Double
     public var reward: Int
     public var claimed: Bool
+
+    public init(templateID: String, type: MissionType, target: Double, progress: Double, reward: Int, claimed: Bool) {
+        self.templateID = templateID
+        self.type = type
+        self.target = target
+        self.progress = progress
+        self.reward = reward
+        self.claimed = claimed
+    }
 
     public var isComplete: Bool { progress >= target }
     public var fraction: Double { target > 0 ? min(1, progress / target) : 1 }

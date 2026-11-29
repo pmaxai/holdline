@@ -28,7 +28,7 @@
     { "kind": "drone", "hp": 30, "damage": 4, "attackInterval": 1.0, "range": 20, "speed": 55, "coins": 1, "firstWave": 1, "enabled": true },
     { "kind": "brute", "hp": 150, "damage": 10, "attackInterval": 1.5, "range": 20, "speed": 30, "coins": 4, "firstWave": 5, "enabled": true },
     { "kind": "shooter", "hp": 25, "damage": 6, "attackInterval": 1.5, "range": 160, "speed": 45, "coins": 2, "firstWave": 8, "enabled": true },
-    { "kind": "monolith", "hp": 1800, "damage": 30, "attackInterval": 2.0, "range": 30, "speed": 20, "coins": 50, "firstWave": 10, "isBoss": true, "enabled": true },
+    { "kind": "monolith", "hp": 2350, "damage": 30, "attackInterval": 2.0, "range": 30, "speed": 20, "coins": 50, "firstWave": 10, "isBoss": true, "enabled": true },
     { "kind": "swarm", "hp": 8, "damage": 2, "attackInterval": 0.8, "range": 15, "speed": 90, "coins": 1, "firstWave": 12, "groupSize": 5, "enabled": false },
     { "kind": "breaker", "hp": 60, "damage": 25, "attackInterval": 2.0, "range": 20, "speed": 70, "coins": 5, "firstWave": 20, "ignoresTroops": true, "enabled": false }
   ],
@@ -45,7 +45,9 @@
     "bossSpawnDelay": 3,
     "hpGrowth": 1.06,
     "damageGrowth": 1.04,
-    "coinGrowth": 1.04
+    "coinGrowth": 1.04,
+    "bossHpGrowth": 1.045,
+    "bossDamageGrowth": 1.04
   },
   "abilities": [
     { "kind": "rally", "cooldown": 60, "duration": 8, "magnitude": 0.5, "enabled": true },

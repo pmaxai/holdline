@@ -109,7 +109,7 @@ enum ShapeArt {
                 context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
                 look.fill.setStroke()
                 shapePath.lineWidth = max(1.5, look.strokeWidth)
-                shapePath.lineJoin = .round
+                shapePath.lineJoinStyle = .round
                 shapePath.stroke()
             } else {
                 look.fill.setFill()
@@ -170,7 +170,7 @@ enum ShapeArt {
             context.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
             color.setStroke()
             path.lineWidth = 3
-            path.lineJoin = .round
+            path.lineJoinStyle = .round
             path.stroke()
         }
     }
