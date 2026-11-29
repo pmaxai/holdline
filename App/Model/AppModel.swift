@@ -440,6 +440,15 @@ final class AppModel {
         if meta.save.tutorial < .done {
             meta.save.tutorial = .done
             askForNotifications()
+            // First session: research is running, so send the player into run 2.
+            if !battle.isRunning, summary == nil {
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
+                    guard let self else { return }
+                    self.tab = .battle
+                    if !self.battle.isRunning { self.startRun() }
+                }
+            }
         }
         persist()
     }
