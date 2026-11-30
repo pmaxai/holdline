@@ -38,11 +38,19 @@ final class ScreenshotTests: XCTestCase {
         // can get lost. Tap when enabled and wait for the level to change, a
         // few times, before calling the purchase broken.
         var bought = false
-        for _ in 0..<5 where !bought {
-            if troopDamage.isEnabled { troopDamage.tap() }
+        for attempt in 0..<5 where !bought {
+            if troopDamage.isEnabled {
+                // Every other attempt taps the tile's centre by coordinate,
+                // which skips the element lookup at tap time.
+                if attempt.isMultiple(of: 2) {
+                    troopDamage.tap()
+                } else {
+                    troopDamage.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                }
+            }
             bought = waitForValue(of: troopDamage, containing: "Level 1", timeout: 4)
         }
-        if !bought { printState(of: app) }
+        if !bought { printState(of: app, tile: troopDamage) }
         XCTAssertTrue(bought, "the upgrade should be bought")
         sleep(8)
         save(name: "02-after-upgrade", language: "smoke")
@@ -79,16 +87,16 @@ final class ScreenshotTests: XCTestCase {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
-    /// Prints what the HUD shows, so a CI failure explains itself in the log.
-    private func printState(of app: XCUIApplication) {
-        print("--- HUD state ---")
-        for element in app.descendants(matching: .any).allElementsBoundByIndex.prefix(80) {
-            let identifier = element.identifier
-            let value = element.value as? String ?? ""
-            guard !identifier.isEmpty || !value.isEmpty else { continue }
-            print("\(element.elementType.rawValue) id=\(identifier) label=\(element.label) value=\(value) enabled=\(element.isEnabled)")
-        }
-        print("--- alerts: \(app.alerts.count), springboard alerts: \(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.count) ---")
+    /// Prints the few things that explain a failed purchase. Only targeted
+    /// queries: a full tree dump times out on a busy CI simulator.
+    private func printState(of app: XCUIApplication, tile: XCUIElement) {
+        print("--- purchase state ---")
+        print("tile exists=\(tile.exists) enabled=\(tile.isEnabled) hittable=\(tile.isHittable) frame=\(tile.frame)")
+        print("tile label=\(tile.label) value=\(tile.value as? String ?? "-")")
+        let coins = app.staticTexts.matching(NSPredicate(format: "label == %@", "Coins")).firstMatch
+        print("coins exists=\(coins.exists) value=\(coins.value as? String ?? "-")")
+        print("alerts: \(app.alerts.count), sheets: \(app.sheets.count)")
+        print("--- end ---")
     }
 
     /// iPadOS 26 can open apps in resizable windows. App Store screenshots

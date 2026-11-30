@@ -142,10 +142,17 @@ final class AppModel {
         }
     }
 
+    /// True while the welcome-back sheet waits for the player to collect.
+    /// The offline clock must not be reset then, or the Scrap it shows is lost.
+    private var offlineWaiting: Bool {
+        if case .welcomeBack = sheet { return true }
+        return false
+    }
+
     func enterBackground() {
         battle.pause()
         guard demo == nil else { return }
-        meta.markActive(now: Date())
+        if !offlineWaiting { meta.markActive(now: Date()) }
         persist()
         notifications.reschedule(meta: meta, now: Date())
     }
@@ -159,7 +166,7 @@ final class AppModel {
         meta.refreshDaily(now: now)
         if demo == nil, sheet == nil, summary == nil, meta.hasOfflineToCollect(now: now) {
             sheet = .welcomeBack(meta.pendingOffline(now: now))
-        } else {
+        } else if !offlineWaiting {
             meta.markActive(now: now)
         }
         notifications.clearDelivered()
@@ -179,7 +186,7 @@ final class AppModel {
             meta.refreshDaily(now: now)
         }
         if now.timeIntervalSince(lastSave) > 30 {
-            meta.markActive(now: now)
+            if !offlineWaiting { meta.markActive(now: now) }
             persist()
         }
     }

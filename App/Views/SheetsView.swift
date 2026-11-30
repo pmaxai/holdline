@@ -264,6 +264,9 @@ struct WelcomeBackView: View {
     let earnings: OfflineEarnings
 
     var body: some View {
+        // The live amount: what Collect pays right now (it keeps counting
+        // while the sheet is open, up to the patrol cap).
+        let live = model.meta.pendingOffline(now: model.now)
         VStack(spacing: 18) {
             Capsule().fill(Theme.stroke).frame(width: 40, height: 5).padding(.top, 8)
             Image(systemName: "moon.stars.fill")
@@ -271,11 +274,11 @@ struct WelcomeBackView: View {
                 .foregroundStyle(Theme.gems)
             Text("Welcome back")
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
-            Text("Your army patrolled for \(DurationText.format(earnings.seconds)).")
+            Text("Your army patrolled for \(DurationText.format(live.seconds)).")
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(Theme.secondaryText)
-            CurrencyLabel(.scrap, earnings.scrap, size: 34)
-            if earnings.isFull {
+            CurrencyLabel(.scrap, live.scrap, size: 34)
+            if live.isFull {
                 Text("Patrol was full. Research Longer offline patrol to earn for longer.")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.coins)
