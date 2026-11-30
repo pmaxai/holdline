@@ -30,9 +30,17 @@ final class ScreenshotTests: XCTestCase {
         }
         XCTAssertTrue(troopDamage.isEnabled, "the player should afford the first upgrade within 90 seconds")
         save(name: "01-tutorial-upgrade", language: "smoke")
-        troopDamage.tap()
-        sleep(1)
-        XCTAssertTrue((troopDamage.value as? String ?? "").contains("Level 1"), "the upgrade should be bought")
+
+        // On a busy CI simulator the HUD redraws every frame and a single tap
+        // can get lost. Tap when enabled and wait for the level to change, a
+        // few times, before calling the purchase broken.
+        var bought = false
+        for _ in 0..<5 where !bought {
+            if troopDamage.isEnabled { troopDamage.tap() }
+            bought = waitForValue(of: troopDamage, containing: "Level 1", timeout: 4)
+        }
+        if !bought { printState(of: app) }
+        XCTAssertTrue(bought, "the upgrade should be bought")
         sleep(8)
         save(name: "02-after-upgrade", language: "smoke")
         XCTAssertEqual(app.state, .runningForeground)
@@ -58,6 +66,26 @@ final class ScreenshotTests: XCTestCase {
             save(name: name, language: language)
             app.terminate()
         }
+    }
+
+    private func waitForValue(of element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {
+        let predicate = NSPredicate { object, _ in
+            ((object as? XCUIElement)?.value as? String ?? "").contains(text)
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Prints what the HUD shows, so a CI failure explains itself in the log.
+    private func printState(of app: XCUIApplication) {
+        print("--- HUD state ---")
+        for element in app.descendants(matching: .any).allElementsBoundByIndex.prefix(80) {
+            let identifier = element.identifier
+            let value = element.value as? String ?? ""
+            guard !identifier.isEmpty || !value.isEmpty else { continue }
+            print("\(element.elementType.rawValue) id=\(identifier) label=\(element.label) value=\(value) enabled=\(element.isEnabled)")
+        }
+        print("--- alerts: \(app.alerts.count), springboard alerts: \(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.count) ---")
     }
 
     /// iPadOS 26 can open apps in resizable windows. App Store screenshots
