@@ -44,9 +44,19 @@ public struct LaneConfig: Codable, Sendable {
     public var length: Double
     public var ticksPerSecond: Int
     public var troopSpawnPosition: Double
+    /// Troops advance no further than this; enemies walk down to meet them.
     public var troopHoldPosition: Double
     public var enemySpawnPosition: Double
     public var fieldCap: Int
+    /// How far behind the hold line ranged troops stand (default 60).
+    public var rangedHoldOffsetValue: Double?
+
+    public var rangedHoldOffset: Double { rangedHoldOffsetValue ?? 60 }
+
+    enum CodingKeys: String, CodingKey {
+        case length, ticksPerSecond, troopSpawnPosition, troopHoldPosition, enemySpawnPosition, fieldCap
+        case rangedHoldOffsetValue = "rangedHoldOffset"
+    }
 }
 
 public struct BastionConfig: Codable, Sendable {
@@ -107,6 +117,9 @@ public struct WaveConfig: Codable, Sendable {
     /// normal growth.
     public var bossHpGrowth: Double?
     public var bossDamageGrowth: Double?
+    /// Calling the next wave early costs this many times the coins the
+    /// current wave's enemies are worth (default 1).
+    public var nextWaveCostFactor: Double?
 }
 
 public struct AbilityDef: Codable, Sendable {

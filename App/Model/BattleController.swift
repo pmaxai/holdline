@@ -35,6 +35,8 @@ struct HUDSnapshot: Equatable {
     var upgrades: [Upgrade] = []
     var abilities: [Ability] = []
     var elapsed = 0.0
+    var nextWaveCost = 0.0
+    var canCallNextWave = false
 
     var bastionFraction: Double { bastionMaxHP > 0 ? bastionHP / bastionMaxHP : 0 }
 }
@@ -146,6 +148,14 @@ final class BattleController {
         return true
     }
 
+    @discardableResult
+    func callNextWave() -> Bool {
+        guard let simulation, simulation.callNextWave() else { return false }
+        flushEvents()
+        refreshHUD()
+        return true
+    }
+
     func retreat() {
         simulation?.retreat()
         checkState()
@@ -230,6 +240,8 @@ final class BattleController {
         snapshot.state = sim.state
         snapshot.revivesUsed = sim.revivesUsed
         snapshot.elapsed = sim.time
+        snapshot.nextWaveCost = sim.nextWaveCost
+        snapshot.canCallNextWave = sim.canCallNextWave
         snapshot.upgrades = InRunUpgradeKind.allCases.map { kind in
             HUDSnapshot.Upgrade(
                 kind: kind,

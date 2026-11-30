@@ -36,6 +36,8 @@ public final class BattleSimulation {
     public private(set) var aliveTroops = 0
     public private(set) var aliveEnemies = 0
     public private(set) var retreated = false
+    /// Waves the player started early by paying coins.
+    public private(set) var wavesCalled = 0
 
     /// Events since the last `drainEvents()`.
     public private(set) var events: [SimEvent] = []
@@ -56,6 +58,7 @@ public final class BattleSimulation {
     private var enemyOrder: [Int] = []   // alive enemies, lowest position first
     private var troopOrder: [Int] = []   // alive troops, highest position first
     private var startTime: Double = 0
+    private var waveStartTime: Double = 0
 
     public init(balance: Balance, setup: RunSetup) {
         self.balance = balance
@@ -134,9 +137,9 @@ public final class BattleSimulation {
         bastionHP = min(bastionHP, bastionMaxHP)
     }
 
-    /// Seconds into the current wave and its length.
+    /// How far the current wave is, 0…1.
     public var waveProgress: Double {
-        let elapsed = time - Double(wave - setup.startWave) * balance.waves.duration
+        let elapsed = time - waveStartTime
         return min(1, max(0, elapsed / balance.waves.duration))
     }
 
@@ -165,6 +168,28 @@ public final class BattleSimulation {
         stats.upgradesBought += 1
         if kind == .bastionHP { refreshBastionCap() }
         events.append(.upgradeBought(kind))
+        return true
+    }
+
+    /// Coins to start the next wave now.
+    public var nextWaveCost: Double {
+        Formulas.nextWaveCost(wave: wave, battlefield: setup.battlefield, balance: balance)
+    }
+
+    /// Boss waves can't be skipped; the boss has to be faced.
+    public var canCallNextWave: Bool {
+        state == .running && !isBossWave && coins >= nextWaveCost
+    }
+
+    /// Pays coins to start the next wave at once. Enemies of the current wave
+    /// that haven't entered yet don't come; those on the field stay.
+    @discardableResult
+    public func callNextWave() -> Bool {
+        guard canCallNextWave else { return false }
+        coins -= nextWaveCost
+        pendingSpawns.removeAll()
+        wavesCalled += 1
+        beginWave(wave + 1, at: time)
         return true
     }
 
@@ -274,8 +299,8 @@ public final class BattleSimulation {
         realSeconds += dt / Double(max(1, speed))
 
         let duration = balance.waves.duration
-        while time >= Double(wave - setup.startWave + 1) * duration {
-            beginWave(wave + 1, at: Double(wave - setup.startWave + 1) * duration)
+        while time >= waveStartTime + duration {
+            beginWave(wave + 1, at: waveStartTime + duration)
         }
 
         while let next = pendingSpawns.first, next.time <= time {
@@ -307,6 +332,7 @@ public final class BattleSimulation {
 
     private func beginWave(_ number: Int, at start: Double) {
         wave = number
+        waveStartTime = start
         let kinds = Formulas.waveComposition(number, battlefield: setup.battlefield, balance: balance)
         let duration = balance.waves.duration
         let spacing = duration / Double(max(1, kinds.count))
@@ -500,14 +526,22 @@ public final class BattleSimulation {
         }
     }
 
-    private func troopsAct() {
+    /// Troops never advance past this point: they hold the line and let enemies
+    /// come to them, so the approach stays on screen. Ranged troops stand a
+    /// little behind the melee line.
+    func holdPosition(forRange range: Double) -> Double {
         let hold = balance.lane.troopHoldPosition
+        return range > 60 ? hold - balance.lane.rangedHoldOffset : hold
+    }
+
+    private func troopsAct() {
         let speedFactor = attackSpeedMultiplier
         var front = 0
         for index in troopOrder {
             guard units[index].alive else { continue }
             if units[index].cooldown > 0 { units[index].cooldown -= dt }
             while front < enemyOrder.count && !units[enemyOrder[front]].alive { front += 1 }
+            let hold = holdPosition(forRange: units[index].range)
 
             guard front < enemyOrder.count else {
                 units[index].attacking = false
@@ -530,7 +564,13 @@ public final class BattleSimulation {
             } else {
                 units[index].attacking = false
                 let step = min(units[index].speed * dt, abs(distance) - range * 0.9)
-                units[index].pos += distance > 0 ? step : -step
+                if distance > 0 {
+                    // Walk up to the hold line at most; a troop already past it stays put.
+                    let limit = max(hold, units[index].pos)
+                    units[index].pos = min(limit, units[index].pos + step)
+                } else {
+                    units[index].pos -= step
+                }
             }
         }
     }

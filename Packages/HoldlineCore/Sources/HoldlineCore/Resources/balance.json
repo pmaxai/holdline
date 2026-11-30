@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "version": 1,
+  "version": 2,
   "lane": {
     "length": 1000,
     "ticksPerSecond": 30,
     "troopSpawnPosition": 50,
-    "troopHoldPosition": 900,
+    "troopHoldPosition": 650,
+  "rangedHoldOffset": 60,
     "enemySpawnPosition": 1000,
     "fieldCap": 12
   },
@@ -47,7 +48,8 @@
     "damageGrowth": 1.04,
     "coinGrowth": 1.04,
     "bossHpGrowth": 1.045,
-    "bossDamageGrowth": 1.04
+    "bossDamageGrowth": 1.04,
+    "nextWaveCostFactor": 1
   },
   "abilities": [
     { "kind": "rally", "cooldown": 60, "duration": 8, "magnitude": 0.5, "enabled": true },

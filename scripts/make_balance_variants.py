@@ -40,13 +40,16 @@ def boss_growth(b, hp=None, damage=None):
 
 V4 = lambda b: enemy_growth(b, 1.06, 1.04)
 
+def hold(b, position, ranged_offset=60):
+    b["lane"]["troopHoldPosition"] = position
+    b["lane"]["rangedHoldOffset"] = ranged_offset
+
+# Round 4: troops hold a line instead of marching to the enemy gate.
 VARIANTS = {
-    "r3a-boss105-2000": lambda b: (V4(b), boss_growth(b, hp=1.05), boss(b, hp=2000)),
-    "r3b-boss1045-2350": lambda b: (V4(b), boss_growth(b, hp=1.045), boss(b, hp=2350)),
-    "r3c-boss104-2800": lambda b: (V4(b), boss_growth(b, hp=1.04), boss(b, hp=2800)),
-    "r3d-ws02-boss105-2000": lambda b: (V4(b), growth(b, -0.02), boss_growth(b, hp=1.05), boss(b, hp=2000)),
-    "r3e-boss1045-2350-dmg1035": lambda b: (V4(b), boss_growth(b, hp=1.045, damage=1.035), boss(b, hp=2350)),
-    "r3f-ws01-boss1045-2350": lambda b: (V4(b), growth(b, -0.01), boss_growth(b, hp=1.045), boss(b, hp=2350)),
+    "h4a-hold900": lambda b: hold(b, 900),
+    "h4b-hold750": lambda b: hold(b, 750),
+    "h4c-hold650": lambda b: hold(b, 650),
+    "h4d-hold550": lambda b: hold(b, 550),
 }
 
 def main(out):

@@ -129,6 +129,9 @@ private struct BattleTopBar: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.enemy)
                 ProgressBar(value: hud.waveProgress, color: hud.bossWave ? Theme.danger : Theme.enemy, height: 4)
+                if model.showsNextWave {
+                    nextWaveButton
+                }
                 Text("\(hud.troops)/\(hud.fieldCap)")
                     .font(Theme.number(12, weight: .semibold))
                     .foregroundStyle(Theme.secondaryText)
@@ -140,6 +143,32 @@ private struct BattleTopBar: View {
         .padding(.top, 6)
         .padding(.bottom, 8)
         .background(Theme.background)
+    }
+
+    /// Pays coins to start the next wave now. Disabled on boss waves and when
+    /// the player can't afford it.
+    private var nextWaveButton: some View {
+        let enabled = model.battle.isRunning && hud.canCallNextWave
+        return Button {
+            model.callNextWave()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "forward.end.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(enabled ? Theme.text : Theme.tertiaryText)
+                CurrencyLabel(.coins, hud.nextWaveCost, size: 12)
+                    .opacity(enabled ? 1 : 0.5)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Theme.panelRaised))
+            .overlay(Capsule().stroke(enabled ? Theme.enemy.opacity(0.6) : Theme.stroke, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text("Next wave"))
+        .accessibilityValue(hud.bossWave ? Text("Not on boss waves") : Text("Costs \(BigNumber.format(hud.nextWaveCost)) coins"))
+        .accessibilityIdentifier("nextWave")
     }
 
     private var speedButton: some View {

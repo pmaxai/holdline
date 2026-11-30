@@ -323,6 +323,7 @@ struct SettingsView: View {
                 Section {
                     toggle("Damage numbers", settings.damageNumbers) { $0.damageNumbers = $1 }
                     toggle("Reduce motion", settings.reduceMotion) { $0.reduceMotion = $1 }
+                    toggle("Keep screen on during battles", settings.keepScreenOn) { $0.keepScreenOn = $1 }
                     if model.meta.hasAutoCast {
                         toggle("Auto-cast abilities", settings.autoCast) { $0.autoCast = $1 }
                     }

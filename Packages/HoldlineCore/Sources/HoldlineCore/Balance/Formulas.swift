@@ -91,6 +91,15 @@ public enum Formulas {
         return kinds
     }
 
+    /// Coins to call the next wave while `wave` is still running: what the
+    /// wave's enemies are worth before bonuses, times the cost factor.
+    public static func nextWaveCost(wave: Int, battlefield: Int, balance: Balance) -> Double {
+        let worth = waveComposition(wave, battlefield: battlefield, balance: balance)
+            .reduce(0) { $0 + enemyCoins(balance.enemyDef($1), wave: wave, balance: balance) }
+        let factor = balance.waves.nextWaveCostFactor ?? 1
+        return max(1, (worth * factor).rounded(.up))
+    }
+
     /// Gems to finish a research job now: 1 gem per 3 minutes left, free under 1 minute.
     public static func speedUpGems(secondsLeft: Double, balance: Balance) -> Int {
         if secondsLeft <= balance.gemPrices.freeUnderSeconds { return 0 }

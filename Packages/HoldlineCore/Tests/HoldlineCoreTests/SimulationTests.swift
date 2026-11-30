@@ -135,6 +135,59 @@ final class SimulationTests: XCTestCase {
         XCTAssertEqual(sim.wave, 12)
     }
 
+    func testCallingTheNextWaveCostsCoinsAndRestartsTheTimer() {
+        var bonuses = WorkshopBonuses()
+        bonuses.bastionHP = 100
+        bonuses.troopHP = 10
+        bonuses.startingCoins = 1000
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 4, workshop: bonuses))
+        sim.advance(seconds: 5)
+        let cost = sim.nextWaveCost
+        XCTAssertEqual(cost, Formulas.nextWaveCost(wave: 1, battlefield: 1, balance: balance))
+        XCTAssertGreaterThan(cost, 0)
+        let coinsBefore = sim.coins
+        XCTAssertTrue(sim.callNextWave())
+        XCTAssertEqual(sim.wave, 2)
+        XCTAssertEqual(sim.wavesCalled, 1)
+        XCTAssertEqual(sim.coins, coinsBefore - cost, accuracy: 0.001)
+        XCTAssertEqual(sim.waveProgress, 0, accuracy: 0.001)
+        // The new wave runs its full length from the moment it was called.
+        sim.advance(seconds: 24.9)
+        XCTAssertEqual(sim.wave, 2)
+        sim.advance(seconds: 0.2)
+        XCTAssertEqual(sim.wave, 3)
+    }
+
+    func testNextWaveNeedsCoinsAndIsBlockedOnBossWaves() {
+        let poor = BattleSimulation(balance: balance, setup: RunSetup(seed: 4))
+        XCTAssertFalse(poor.canCallNextWave)
+        XCTAssertFalse(poor.callNextWave())
+        XCTAssertEqual(poor.wave, 1)
+
+        var bonuses = WorkshopBonuses()
+        bonuses.startingCoins = 100_000
+        let boss = BattleSimulation(balance: balance, setup: RunSetup(seed: 4, workshop: bonuses, startWave: 10))
+        XCTAssertTrue(boss.isBossWave)
+        XCTAssertFalse(boss.callNextWave())
+        XCTAssertEqual(boss.wave, 10)
+    }
+
+    func testTroopsHoldTheLine() {
+        var bonuses = WorkshopBonuses()
+        bonuses.troopDamage = 50
+        bonuses.troopHP = 50
+        bonuses.bastionHP = 100
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 3, troops: [.pikeman, .archer], workshop: bonuses))
+        for _ in 0..<(30 * 60) {
+            sim.step()
+            sim.discardEvents()
+            for unit in sim.units where unit.alive && unit.side == .player {
+                XCTAssertLessThanOrEqual(unit.pos, sim.holdPosition(forRange: unit.range) + 0.001)
+            }
+        }
+        XCTAssertGreaterThan(sim.stats.kills, 10, "a strong army still kills enemies from the line")
+    }
+
     func testBossWaveSpawnsMonolith() {
         var bonuses = WorkshopBonuses()
         bonuses.bastionHP = 1000
