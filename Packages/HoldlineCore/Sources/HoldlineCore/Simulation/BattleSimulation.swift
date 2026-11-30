@@ -500,14 +500,22 @@ public final class BattleSimulation {
         }
     }
 
-    private func troopsAct() {
+    /// Troops never advance past this point: they hold the line and let enemies
+    /// come to them, so the approach stays on screen. Ranged troops stand a
+    /// little behind the melee line.
+    func holdPosition(forRange range: Double) -> Double {
         let hold = balance.lane.troopHoldPosition
+        return range > 60 ? hold - balance.lane.rangedHoldOffset : hold
+    }
+
+    private func troopsAct() {
         let speedFactor = attackSpeedMultiplier
         var front = 0
         for index in troopOrder {
             guard units[index].alive else { continue }
             if units[index].cooldown > 0 { units[index].cooldown -= dt }
             while front < enemyOrder.count && !units[enemyOrder[front]].alive { front += 1 }
+            let hold = holdPosition(forRange: units[index].range)
 
             guard front < enemyOrder.count else {
                 units[index].attacking = false
@@ -530,7 +538,13 @@ public final class BattleSimulation {
             } else {
                 units[index].attacking = false
                 let step = min(units[index].speed * dt, abs(distance) - range * 0.9)
-                units[index].pos += distance > 0 ? step : -step
+                if distance > 0 {
+                    // Walk up to the hold line at most; a troop already past it stays put.
+                    let limit = max(hold, units[index].pos)
+                    units[index].pos = min(limit, units[index].pos + step)
+                } else {
+                    units[index].pos -= step
+                }
             }
         }
     }

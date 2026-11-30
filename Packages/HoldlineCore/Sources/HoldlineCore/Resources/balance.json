@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "version": 1,
+  "version": 2,
   "lane": {
     "length": 1000,
     "ticksPerSecond": 30,
     "troopSpawnPosition": 50,
-    "troopHoldPosition": 900,
+    "troopHoldPosition": 650,
+  "rangedHoldOffset": 60,
     "enemySpawnPosition": 1000,
     "fieldCap": 12
   },

@@ -44,9 +44,19 @@ public struct LaneConfig: Codable, Sendable {
     public var length: Double
     public var ticksPerSecond: Int
     public var troopSpawnPosition: Double
+    /// Troops advance no further than this; enemies walk down to meet them.
     public var troopHoldPosition: Double
     public var enemySpawnPosition: Double
     public var fieldCap: Int
+    /// How far behind the hold line ranged troops stand (default 60).
+    public var rangedHoldOffsetValue: Double?
+
+    public var rangedHoldOffset: Double { rangedHoldOffsetValue ?? 60 }
+
+    enum CodingKeys: String, CodingKey {
+        case length, ticksPerSecond, troopSpawnPosition, troopHoldPosition, enemySpawnPosition, fieldCap
+        case rangedHoldOffsetValue = "rangedHoldOffset"
+    }
 }
 
 public struct BastionConfig: Codable, Sendable {
