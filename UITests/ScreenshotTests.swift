@@ -19,7 +19,8 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Upgrades"].waitForExistence(timeout: 20), "battle HUD should appear")
+        // A freshly booted CI simulator can take a while for the first launch.
+        XCTAssertTrue(app.staticTexts["Upgrades"].waitForExistence(timeout: 60), "battle HUD should appear")
         sleep(3)
         save(name: "00-first-launch", language: "smoke")
 
