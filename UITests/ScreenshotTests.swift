@@ -1,4 +1,6 @@
+import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 import XCTest
 
 /// Smoke test plus App Store screenshots. Screenshots use the app's demo mode
@@ -17,7 +19,8 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Upgrades"].waitForExistence(timeout: 20), "battle HUD should appear")
+        // A freshly booted CI simulator can take a while for the first launch.
+        XCTAssertTrue(app.staticTexts["Upgrades"].waitForExistence(timeout: 60), "battle HUD should appear")
         sleep(3)
         save(name: "00-first-launch", language: "smoke")
 
@@ -122,6 +125,27 @@ final class ScreenshotTests: XCTestCase {
         let device = environment["SCREENSHOT_DEVICE"] ?? "device"
         let folder = URL(fileURLWithPath: directory).appendingPathComponent(language).appendingPathComponent(device)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? screenshot.pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
+        try? opaquePNG(screenshot.image)?.write(to: folder.appendingPathComponent("\(name).png"))
+    }
+
+    /// App Store Connect rejects screenshots with an alpha channel. Redraw the
+    /// screenshot into a bitmap without alpha and write that as PNG, losslessly.
+    private func opaquePNG(_ image: UIImage) -> Data? {
+        guard let source = image.cgImage else { return nil }
+        let width = source.width, height = source.height
+        let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
+        func context(_ space: CGColorSpace) -> CGContext? {
+            CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        }
+        guard let bitmap = context(source.colorSpace ?? srgb) ?? context(srgb) else { return nil }
+        bitmap.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let opaque = bitmap.makeImage() else { return nil }
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {
+            return nil
+        }
+        CGImageDestinationAddImage(destination, opaque, nil)
+        return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 }
