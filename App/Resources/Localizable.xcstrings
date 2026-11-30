@@ -2394,7 +2394,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Vorhut-Skin, nur in diesem Paket"
+            "value": "Der Wächter-Skin, nur in diesem Paket"
           }
         }
       }
@@ -2537,7 +2537,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vorhut"
+            "value": "Wächter"
           }
         }
       }
