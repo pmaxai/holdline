@@ -79,8 +79,8 @@ final class MetaTests: XCTestCase {
         var meta = makeMeta()
         // A new player is priced as if at wave 10: one run pays 75 Scrap.
         XCTAssertEqual(meta.scrapPerTypicalRun, 75)
-        // Troop damage level 1 costs 20 Scrap = 20/75 of a run = 10.7 → 11 gems.
-        XCTAssertEqual(meta.workshopGemPurchase(.troopDamage, amount: .one).gems, 11)
+        // Troop damage level 1 costs 20 Scrap = 20/75 of a run × 10 gems = 2.7 → 3 gems.
+        XCTAssertEqual(meta.workshopGemPurchase(.troopDamage, amount: .one).gems, 3)
         XCTAssertFalse(meta.canBuyWorkshopWithGems(.troopDamage, amount: .one))
         XCTAssertEqual(meta.buyWorkshopWithGems(.troopDamage, amount: .one), 0)
 
@@ -88,7 +88,7 @@ final class MetaTests: XCTestCase {
         meta.addScrap(5)
         XCTAssertEqual(meta.buyWorkshopWithGems(.troopDamage, amount: .one), 1)
         XCTAssertEqual(meta.workshopLevel(.troopDamage), 1)
-        XCTAssertEqual(meta.save.gems, 89)
+        XCTAssertEqual(meta.save.gems, 97)
         XCTAssertEqual(meta.save.scrap, 5, "gem purchases never touch Scrap")
     }
 

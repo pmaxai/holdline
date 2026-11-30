@@ -180,7 +180,7 @@ public struct MetaGame: Sendable {
     /// Gems that stand in for `scrap` Scrap (at least 1).
     public func gemsForScrap(_ scrap: Double) -> Int {
         guard scrap > 0 else { return 0 }
-        let gemsPerRun = balance.gemPrices.workshopGemsPerRun ?? 40
+        let gemsPerRun = balance.gemPrices.workshopGemsPerRun ?? 10
         return max(1, Int((scrap / scrapPerTypicalRun * gemsPerRun - 1e-9).rounded(.up)))
     }
 

@@ -122,7 +122,7 @@
     "reviveHPFraction": 0.5,
     "doubleOffline": 20,
     "overclock": 40,
-    "workshopGemsPerRun": 40,
+    "workshopGemsPerRun": 10,
     "workshopReferenceWave": 10
   },
   "missions": {
