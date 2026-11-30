@@ -47,7 +47,7 @@ def hold(b, position, ranged_offset=60):
 def gem_price(b, gems_per_run):
     b["gemPrices"]["workshopGemsPerRun"] = gems_per_run
 
-# Round 5: how strongly gems bought in the workshop lift the spender profile.
+# Round 5b: the spender also pays to finish research (incl. workshop caps) at once.
 VARIANTS = {
     "g5a-40-per-run": lambda b: gem_price(b, 40),
     "g5b-20-per-run": lambda b: gem_price(b, 20),

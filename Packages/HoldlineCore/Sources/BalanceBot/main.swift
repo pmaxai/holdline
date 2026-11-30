@@ -23,6 +23,8 @@ struct Profile {
     var gemsBoughtPerDay: Int = 0
     /// Spends gems on workshop upgrades once Scrap runs out.
     var buysWorkshopWithGems: Bool = false
+    /// Most gems spent to finish one research job early.
+    var maxSpeedUpGems: Int = 40
 }
 
 let profiles: [Profile] = [
@@ -38,7 +40,7 @@ let profiles: [Profile] = [
     Profile(name: "spender", sessionHours: [8, 12.5, 18, 21.5], firstSessionMinutes: 12, sessionMinutes: 10,
             decisionInterval: 2, usesAbilities: true, buysStarterPack: true, buysCharter: true,
             speedsUpResearch: true, revives: true, buysResearchSlot: true,
-            gemsBoughtPerDay: 550, buysWorkshopWithGems: true),
+            gemsBoughtPerDay: 550, buysWorkshopWithGems: true, maxSpeedUpGems: 2_000),
 ]
 
 struct Target {
@@ -111,7 +113,7 @@ func spendResearch(_ meta: inout MetaGame, now: Date, profile: Profile) {
     }
     if profile.speedsUpResearch {
         for job in meta.save.researchJobs {
-            if let cost = meta.speedUpCost(job.kind, now: now), cost > 0, cost <= 40, meta.save.gems >= cost + 50 {
+            if let cost = meta.speedUpCost(job.kind, now: now), cost > 0, cost <= profile.maxSpeedUpGems, meta.save.gems >= cost + 50 {
                 meta.speedUp(job.kind, now: now)
             }
         }
