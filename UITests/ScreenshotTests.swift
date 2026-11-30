@@ -122,6 +122,17 @@ final class ScreenshotTests: XCTestCase {
         let device = environment["SCREENSHOT_DEVICE"] ?? "device"
         let folder = URL(fileURLWithPath: directory).appendingPathComponent(language).appendingPathComponent(device)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? screenshot.pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
+        try? opaquePNG(screenshot.image)?.write(to: folder.appendingPathComponent("\(name).png"))
+    }
+
+    /// App Store Connect rejects screenshots with an alpha channel, so redraw
+    /// the screenshot into an opaque bitmap at full pixel size.
+    private func opaquePNG(_ image: UIImage) -> Data? {
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = true
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(at: .zero)
+        }.pngData()
     }
 }

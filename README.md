@@ -48,7 +48,7 @@ The app can also load a newer balance file without an app update from `https://p
 
 ## CI and TestFlight
 
-- **CI** runs on every pull request and every push to `main`: game-rule tests and the balancing bot on Linux, then an iPhone and an iPad build with a UI smoke test, plus App Store screenshots in English and German (artifacts `screenshots-iphone-6.9` and `screenshots-ipad-13`).
+- **CI** runs on every pull request and every push to `main`: game-rule tests and the balancing bot on Linux, then two iPhone builds and an iPad build with a UI smoke test, plus App Store screenshots in English and German (artifacts `screenshots-iphone-6.3` (required by App Store Connect), `screenshots-iphone-6.9` (optional) and `screenshots-ipad-13`).
 - **TestFlight** builds a signed release and uploads it. It runs on its own after every successful CI run on `main`. You can also start it from the Actions tab with **Run workflow**, or push a tag such as `v1.0.0`. One-time setup is in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Languages

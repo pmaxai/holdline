@@ -42,10 +42,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # iPhone 6.3" is the size App Store Connect requires; 6.9" is optional.
+          - label: iphone-6.3
+            device_type: com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro
+            size: 1206x2622
           - label: iphone-6.9
             device_type: com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max
+            size: 1320x2868
           - label: ipad-13
             device_type: com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB
+            size: 2064x2752
     steps:
       - uses: actions/checkout@v4
 
@@ -103,6 +109,22 @@ jobs:
               | xcbeautify --renderer github-actions
           done
           find screenshots -name '*.png' | sort
+
+      - name: Check screenshot sizes
+        # App Store Connect rejects other sizes and images with an alpha channel.
+        run: |
+          bad=0
+          for f in screenshots/en/*/*.png screenshots/de/*/*.png; do
+            w=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ {print $2}')
+            h=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ {print $2}')
+            alpha=$(sips -g hasAlpha "$f" | awk '/hasAlpha/ {print $2}')
+            echo "$f: ${w}x${h} alpha=$alpha"
+            if [ "${w}x${h}" != "${{ matrix.size }}" ] || [ "$alpha" = "yes" ]; then
+              echo "::error file=$f::Expected ${{ matrix.size }} without alpha, got ${w}x${h} alpha=$alpha"
+              bad=1
+            fi
+          done
+          exit $bad
 
       - uses: actions/upload-artifact@v4
         if: always()
