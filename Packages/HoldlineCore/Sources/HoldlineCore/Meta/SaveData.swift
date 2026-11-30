@@ -81,8 +81,28 @@ public struct Settings: Codable, Sendable, Equatable {
     public var reduceMotion = false
     public var dailyReminder = false
     public var autoCast = true
+    /// Stops the screen from dimming while a battle is running.
+    public var keepScreenOn = true
 
     public init() {}
+
+    /// Tolerant decoding: settings added later fall back to their defaults
+    /// instead of resetting every setting.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = Settings()
+        func value(_ key: CodingKeys, _ fallback: Bool) -> Bool {
+            (try? c.decodeIfPresent(Bool.self, forKey: key)) ?? fallback
+        }
+        sound = value(.sound, defaults.sound)
+        music = value(.music, defaults.music)
+        haptics = value(.haptics, defaults.haptics)
+        damageNumbers = value(.damageNumbers, defaults.damageNumbers)
+        reduceMotion = value(.reduceMotion, defaults.reduceMotion)
+        dailyReminder = value(.dailyReminder, defaults.dailyReminder)
+        autoCast = value(.autoCast, defaults.autoCast)
+        keepScreenOn = value(.keepScreenOn, defaults.keepScreenOn)
+    }
 }
 
 public enum TutorialStep: Int, Codable, Sendable, Comparable {

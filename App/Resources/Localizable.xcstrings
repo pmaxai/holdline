@@ -716,6 +716,17 @@
         }
       }
     },
+    "Costs %@ coins": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostet %@ Münzen"
+          }
+        }
+      }
+    },
     "Couldn't reach the App Store": {
       "extractionState": "manual",
       "localizations": {
@@ -1189,6 +1200,17 @@
         }
       }
     },
+    "Keep screen on during battles": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm im Kampf anlassen"
+          }
+        }
+      }
+    },
     "Lab": {
       "extractionState": "manual",
       "localizations": {
@@ -1464,6 +1486,17 @@
         }
       }
     },
+    "Next wave": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Welle"
+          }
+        }
+      }
+    },
     "No account needed. Your progress is saved on this device and in iCloud.": {
       "extractionState": "manual",
       "localizations": {
@@ -1493,6 +1526,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jetzt nicht"
+          }
+        }
+      }
+    },
+    "Not on boss waves": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht bei Bosswellen"
           }
         }
       }

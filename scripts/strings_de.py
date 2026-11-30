@@ -252,4 +252,8 @@ DE = {
  "Your troops march out and fight on their own.": "Deine Truppen marschieren los und kämpfen von selbst.",
  "Your troops, with all permanent upgrades applied.": "Deine Truppen, mit allen dauerhaften Upgrades.",
  "iCloud save": "iCloud-Speicherstand",
+ "Costs %@ coins": "Kostet %@ Münzen",
+ "Keep screen on during battles": "Bildschirm im Kampf anlassen",
+ "Next wave": "Nächste Welle",
+ "Not on boss waves": "Nicht bei Bosswellen",
 }

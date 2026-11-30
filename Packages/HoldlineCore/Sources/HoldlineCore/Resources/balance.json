@@ -48,7 +48,8 @@
     "damageGrowth": 1.04,
     "coinGrowth": 1.04,
     "bossHpGrowth": 1.045,
-    "bossDamageGrowth": 1.04
+    "bossDamageGrowth": 1.04,
+    "nextWaveCostFactor": 1
   },
   "abilities": [
     { "kind": "rally", "cooldown": 60, "duration": 8, "magnitude": 0.5, "enabled": true },

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import HoldlineCore
 
 enum AppTab: Hashable {
@@ -251,11 +252,21 @@ final class AppModel {
             autoCast: settings.autoCast,
             prewarmSeconds: prewarm
         )
+        updateIdleTimer()
     }
 
     func retreat() {
         battle.retreat()
     }
+
+    /// Pays coins to start the next wave now.
+    func callNextWave() {
+        guard battle.callNextWave() else { return }
+        haptics.upgrade()
+    }
+
+    /// The next-wave button stays hidden until the first-run tutorial is done.
+    var showsNextWave: Bool { meta.save.tutorial > .buyUpgrade }
 
     var canRevive: Bool {
         guard let sim = battle.sim else { return false }
@@ -269,6 +280,7 @@ final class AppModel {
             return
         }
         _ = battle.revive()
+        updateIdleTimer()
         persist()
     }
 
@@ -277,6 +289,7 @@ final class AppModel {
     }
 
     private func battleStateChanged(_ state: RunState) {
+        defer { updateIdleTimer() }
         switch state {
         case .defeated:
             audio.play(.defeat)
@@ -404,6 +417,16 @@ final class AppModel {
     private func hudChanged(_ hud: HUDSnapshot) {
         if meta.save.tutorial == .firstRun, hud.coins >= 10 {
             meta.save.tutorial = .buyUpgrade
+        }
+        updateIdleTimer()
+    }
+
+    /// Keeps the screen on while a battle is running (a setting, on by
+    /// default), and lets it dim again once the run stops or is defeated.
+    func updateIdleTimer() {
+        let keepAwake = settings.keepScreenOn && battle.isRunning && battle.hud.state == .running
+        if UIApplication.shared.isIdleTimerDisabled != keepAwake {
+            UIApplication.shared.isIdleTimerDisabled = keepAwake
         }
     }
 
@@ -591,6 +614,7 @@ final class AppModel {
         battle.scene?.showDamageNumbers = settings.damageNumbers
         battle.scene?.reduceMotion = settings.reduceMotion
         battle.scene?.skin = meta.equippedSkin
+        updateIdleTimer()
     }
 
     func configure(scene: BattleScene) {

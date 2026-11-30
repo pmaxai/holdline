@@ -117,6 +117,9 @@ public struct WaveConfig: Codable, Sendable {
     /// normal growth.
     public var bossHpGrowth: Double?
     public var bossDamageGrowth: Double?
+    /// Calling the next wave early costs this many times the coins the
+    /// current wave's enemies are worth (default 1).
+    public var nextWaveCostFactor: Double?
 }
 
 public struct AbilityDef: Codable, Sendable {
