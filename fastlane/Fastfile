@@ -141,7 +141,7 @@ platform :ios do
       project: PROJECT,
       scheme: "Holdline",
       configuration: "Release",
-      export_method: "app-store-connect",
+      export_method: "app-store",
       export_options: {
         provisioningProfiles: { bundle_id => profile },
         manageAppVersionAndBuildNumber: false
