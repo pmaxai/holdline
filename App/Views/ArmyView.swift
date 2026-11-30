@@ -150,7 +150,6 @@ private struct SkinCard: View {
                     CurrencyLabel(.gems, skin.price, size: 13)
                 }
                 .buttonStyle(PriceButtonStyle())
-                .disabled(meta.save.gems < skin.price)
             }
         }
         .padding(12)

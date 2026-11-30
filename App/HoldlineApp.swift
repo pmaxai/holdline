@@ -52,6 +52,7 @@ struct RootView: View {
         .fullScreenCover(item: $model.summary) { summary in
             RunSummaryView(summary: summary)
         }
+        .overlay { GemConfirmOverlay(inSheet: false) }
         .overlay(alignment: .top) {
             if let toast = model.toast {
                 ToastView(toast: toast)

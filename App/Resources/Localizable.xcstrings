@@ -23,6 +23,28 @@
         }
       }
     },
+    "%@, +%lld levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, +%lld Stufen"
+          }
+        }
+      }
+    },
+    "%@, +1 level": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, +1 Stufe"
+          }
+        }
+      }
+    },
     "%lld gems": {
       "extractionState": "manual",
       "localizations": {
@@ -217,6 +239,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Info"
+          }
+        }
+      }
+    },
+    "About %@, at the price of the smallest gem pack.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa %@, zum Preis des kleinsten Edelsteinpakets."
           }
         }
       }
@@ -507,6 +540,17 @@
         }
       }
     },
+    "Buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaufen"
+          }
+        }
+      }
+    },
     "Buy %@": {
       "extractionState": "manual",
       "localizations": {
@@ -514,6 +558,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ kaufen"
+          }
+        }
+      }
+    },
+    "Buy %@ with gems": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mit Edelsteinen kaufen"
           }
         }
       }
@@ -558,6 +613,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaufe Truppenschaden. Werkstatt-Upgrades bleiben für immer."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
           }
         }
       }
@@ -1009,6 +1075,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abschließen"
+          }
+        }
+      }
+    },
+    "Finish %@ now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ jetzt abschließen"
           }
         }
       }
@@ -1651,13 +1728,13 @@
         }
       }
     },
-    "Permanent upgrades, paid with Scrap from your runs.": {
+    "Permanent upgrades, paid with Scrap or gems.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dauerhafte Upgrades, bezahlt mit Schrott aus deinen Runden."
+            "value": "Dauerhafte Upgrades, bezahlt mit Schrott oder Edelsteinen."
           }
         }
       }
@@ -1691,6 +1768,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kämpfe mit doppeltem Tempo spielen."
+          }
+        }
+      }
+    },
+    "Price in money": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preis in Echtgeld"
           }
         }
       }
@@ -1900,6 +1988,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forschung läuft in Echtzeit, auch wenn die App geschlossen ist."
+          }
+        }
+      }
+    },
+    "Research slot": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forschungsplatz"
           }
         }
       }
@@ -2410,6 +2509,17 @@
         }
       }
     },
+    "The price in money shows once the App Store is reachable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Preis in Echtgeld erscheint, sobald der App Store erreichbar ist."
+          }
+        }
+      }
+    },
     "The purchase didn't go through. Please try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -2681,6 +2791,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Werkstatt-Höchststufe +10"
+          }
+        }
+      }
+    },
+    "You have %@ gems.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast %@ Edelsteine."
           }
         }
       }

@@ -10,9 +10,12 @@ struct WorkshopView: View {
         let meta = model.meta
         VStack(spacing: 0) {
             ScreenHeader(title: "Workshop") {
-                BalancePill(currency: .scrap, amount: meta.save.scrap)
+                HStack(spacing: 8) {
+                    BalancePill(currency: .gems, amount: Double(meta.save.gems))
+                    BalancePill(currency: .scrap, amount: meta.save.scrap)
+                }
             }
-            Text("Permanent upgrades, paid with Scrap from your runs.")
+            Text("Permanent upgrades, paid with Scrap or gems.")
                 .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundStyle(Theme.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,22 +100,44 @@ private struct WorkshopRow: View {
                     .foregroundStyle(Theme.success)
                     .frame(minWidth: 86)
             } else {
-                Button {
-                    model.buyWorkshop(kind, amount: amount)
-                } label: {
-                    VStack(spacing: 1) {
-                        CurrencyLabel(.scrap, purchase.cost, size: 14)
-                        if amount != .one, purchase.levels > 0 {
-                            Text(verbatim: "+\(purchase.levels)")
-                                .font(Theme.number(11, weight: .semibold))
-                                .foregroundStyle(Theme.secondaryText)
+                VStack(spacing: 6) {
+                    Button {
+                        model.buyWorkshop(kind, amount: amount)
+                    } label: {
+                        VStack(spacing: 1) {
+                            CurrencyLabel(.scrap, purchase.cost, size: 14)
+                            if amount != .one, purchase.levels > 0 {
+                                Text(verbatim: "+\(purchase.levels)")
+                                    .font(Theme.number(11, weight: .semibold))
+                                    .foregroundStyle(Theme.secondaryText)
+                            }
                         }
                     }
+                    .buttonStyle(PriceButtonStyle())
+                    .disabled(!meta.canBuyWorkshop(kind, amount: amount))
+                    .accessibilityLabel(Text("Buy \(String(localized: kind.name))"))
+                    .accessibilityIdentifier("workshop.\(kind.rawValue)")
+
+                    // Not enough Scrap: offer the same upgrade for gems.
+                    if !meta.canBuyWorkshop(kind, amount: amount) {
+                        let offer = model.workshopGemOffer(kind, amount: amount)
+                        Button {
+                            model.buyWorkshopWithGems(kind, amount: amount)
+                        } label: {
+                            HStack(spacing: 4) {
+                                CurrencyLabel(.gems, offer.gems, size: 13)
+                                if offer.levels > 1 {
+                                    Text(verbatim: "+\(offer.levels)")
+                                        .font(Theme.number(11, weight: .semibold))
+                                        .foregroundStyle(Theme.secondaryText)
+                                }
+                            }
+                        }
+                        .buttonStyle(PriceButtonStyle())
+                        .accessibilityLabel(Text("Buy \(String(localized: kind.name)) with gems"))
+                        .accessibilityIdentifier("workshopGems.\(kind.rawValue)")
+                    }
                 }
-                .buttonStyle(PriceButtonStyle())
-                .disabled(!meta.canBuyWorkshop(kind, amount: amount))
-                .accessibilityLabel(Text("Buy \(String(localized: kind.name))"))
-                .accessibilityIdentifier("workshop.\(kind.rawValue)")
             }
         }
         .padding(12)

@@ -211,6 +211,12 @@ public struct GemPrices: Codable, Sendable {
     public var reviveHPFraction: Double
     public var doubleOffline: Int
     public var overclock: Int
+    /// Workshop upgrades can be paid with gems: this many gems buy the Scrap
+    /// of one run at the player's best wave (default 40, like Overclock).
+    public var workshopGemsPerRun: Double?
+    /// Gem prices assume at least this best wave, so they don't spike for
+    /// brand-new players (default 10).
+    public var workshopReferenceWave: Int?
 }
 
 public struct MissionTemplate: Codable, Sendable, Equatable {

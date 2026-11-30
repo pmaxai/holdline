@@ -162,6 +162,70 @@ public struct MetaGame: Sendable {
         return purchase.levels
     }
 
+    // MARK: - Workshop with gems
+
+    /// Scrap one run pays at the player's best wave: the yardstick for gem
+    /// prices, so they stay fair as Scrap amounts grow.
+    public var scrapPerTypicalRun: Double {
+        let wave = max(bestWave, balance.gemPrices.workshopReferenceWave ?? 10)
+        let scrap = Formulas.scrapForRun(
+            wave: wave,
+            battlefield: save.currentBattlefield,
+            scrapBonus: workshopBonuses.scrapPerRun,
+            balance: balance
+        )
+        return max(1, scrap)
+    }
+
+    /// Gems that stand in for `scrap` Scrap (at least 1).
+    public func gemsForScrap(_ scrap: Double) -> Int {
+        guard scrap > 0 else { return 0 }
+        let gemsPerRun = balance.gemPrices.workshopGemsPerRun ?? 40
+        return max(1, Int((scrap / scrapPerTypicalRun * gemsPerRun - 1e-9).rounded(.up)))
+    }
+
+    /// Levels and gem price for buying `kind` with gems instead of Scrap.
+    /// `.max` buys as many levels as the player's gems cover.
+    public func workshopGemPurchase(_ kind: WorkshopKind, amount: BuyAmount) -> (levels: Int, gems: Int) {
+        let def = balance.workshopDef(kind)
+        var level = workshopLevel(kind)
+        let maxLevel = workshopMaxLevel(kind)
+        let limit: Int
+        switch amount {
+        case .one: limit = 1
+        case .ten: limit = 10
+        case .max: limit = Int.max
+        }
+        var levels = 0
+        var scrap = 0.0
+        var gems = 0
+        while levels < limit, level < maxLevel {
+            let nextScrap = scrap + Formulas.workshopCost(def, level: level)
+            let nextGems = gemsForScrap(nextScrap)
+            if amount == .max, nextGems > save.gems { break }
+            scrap = nextScrap
+            gems = nextGems
+            level += 1
+            levels += 1
+        }
+        return (levels, gems)
+    }
+
+    public func canBuyWorkshopWithGems(_ kind: WorkshopKind, amount: BuyAmount) -> Bool {
+        let purchase = workshopGemPurchase(kind, amount: amount)
+        return purchase.levels > 0 && purchase.gems <= save.gems
+    }
+
+    /// Buys workshop levels with gems only (no mix of currencies in one purchase).
+    @discardableResult
+    public mutating func buyWorkshopWithGems(_ kind: WorkshopKind, amount: BuyAmount) -> Int {
+        let purchase = workshopGemPurchase(kind, amount: amount)
+        guard purchase.levels > 0, spendGems(purchase.gems) else { return 0 }
+        save.workshop[kind, default: 0] += purchase.levels
+        record(.buyWorkshopLevels, Double(purchase.levels))
+        return purchase.levels
+    }
+
     public var workshopBonuses: WorkshopBonuses {
         func effect(_ kind: WorkshopKind) -> Double {
             Double(workshopLevel(kind)) * balance.workshopDef(kind).effectPerLevel

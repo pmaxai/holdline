@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2,
+  "version": 3,
   "lane": {
     "length": 1000,
     "ticksPerSecond": 30,
@@ -121,7 +121,9 @@
     "revive": 25,
     "reviveHPFraction": 0.5,
     "doubleOffline": 20,
-    "overclock": 40
+    "overclock": 40,
+    "workshopGemsPerRun": 40,
+    "workshopReferenceWave": 10
   },
   "missions": {
     "perDay": 3,
