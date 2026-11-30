@@ -1,4 +1,6 @@
+import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 import XCTest
 
 /// Smoke test plus App Store screenshots. Screenshots use the app's demo mode
@@ -125,14 +127,24 @@ final class ScreenshotTests: XCTestCase {
         try? opaquePNG(screenshot.image)?.write(to: folder.appendingPathComponent("\(name).png"))
     }
 
-    /// App Store Connect rejects screenshots with an alpha channel, so redraw
-    /// the screenshot into an opaque bitmap at full pixel size.
+    /// App Store Connect rejects screenshots with an alpha channel. Redraw the
+    /// screenshot into a bitmap without alpha and write that as PNG, losslessly.
     private func opaquePNG(_ image: UIImage) -> Data? {
-        let format = UIGraphicsImageRendererFormat()
-        format.opaque = true
-        format.scale = image.scale
-        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
-            image.draw(at: .zero)
-        }.pngData()
+        guard let source = image.cgImage else { return nil }
+        let width = source.width, height = source.height
+        let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
+        func context(_ space: CGColorSpace) -> CGContext? {
+            CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        }
+        guard let bitmap = context(source.colorSpace ?? srgb) ?? context(srgb) else { return nil }
+        bitmap.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let opaque = bitmap.makeImage() else { return nil }
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {
+            return nil
+        }
+        CGImageDestinationAddImage(destination, opaque, nil)
+        return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 }
