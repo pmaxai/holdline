@@ -133,6 +133,7 @@ def check_api(key_id, issuer, key, bundle_id)
     app = Array(body["data"]).find { |item| item.dig("attributes", "bundleId") == bundle_id }
     if app
       puts "App record found: #{app.dig('attributes', 'name')} (#{bundle_id})."
+      report_recent_builds(app["id"], jwt)
     else
       fail_with("App record missing", "The API key works, but App Store Connect has no app with bundle ID #{bundle_id}. Create it under Apps › + › New App with exactly this bundle ID (guide step 2).")
     end
@@ -183,6 +184,25 @@ def check_api(key_id, issuer, key, bundle_id)
   end
 rescue SocketError, Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError, Errno::ECONNREFUSED => e
   warn_with("App Store Connect API", "Couldn't reach App Store Connect to check the key (#{e.class}). Continuing.")
+end
+
+# Lists the last few uploads and Apple's processing state, so a build Apple
+# rejected after upload shows up here instead of only in an email.
+def report_recent_builds(app_id, jwt)
+  status, body = get("/v1/builds?filter[app]=#{app_id}&sort=-uploadedDate&limit=3&fields[builds]=version,processingState,uploadedDate", jwt)
+  return unless status == 200
+
+  builds = Array(body["data"]).map { |item| item["attributes"] || {} }
+  if builds.empty?
+    puts "No builds uploaded yet."
+    return
+  end
+  builds.each do |build|
+    puts "Build #{build['version']}: #{build['processingState']} (uploaded #{build['uploadedDate']})"
+  end
+  builds.select { |build| build["processingState"] == "INVALID" }.each do |build|
+    warn_with("Build #{build['version']} rejected", "Apple marked build #{build['version']} as invalid after upload. The reason is in the email App Store Connect sent to the account holder.")
+  end
 end
 
 def bundle_id
