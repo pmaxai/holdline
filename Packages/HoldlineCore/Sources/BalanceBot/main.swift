@@ -1,7 +1,7 @@
 import Foundation
 import HoldlineCore
 
-// Headless balancing bot. Plays simulated weeks for three player profiles and
+// Headless balancing bot. Plays simulated weeks for four player profiles and
 // reports the best wave reached by session and by day, against the pacing
 // targets from the design document.
 //
@@ -19,6 +19,12 @@ struct Profile {
     var speedsUpResearch: Bool
     var revives: Bool
     var buysResearchSlot: Bool
+    /// Gems bought each day (550 = the €4.99 bag).
+    var gemsBoughtPerDay: Int = 0
+    /// Spends gems on workshop upgrades once Scrap runs out.
+    var buysWorkshopWithGems: Bool = false
+    /// Most gems spent to finish one research job early.
+    var maxSpeedUpGems: Int = 40
 }
 
 let profiles: [Profile] = [
@@ -31,6 +37,10 @@ let profiles: [Profile] = [
     Profile(name: "paying", sessionHours: [8, 12.5, 18, 21.5], firstSessionMinutes: 12, sessionMinutes: 10,
             decisionInterval: 2, usesAbilities: true, buysStarterPack: true, buysCharter: true,
             speedsUpResearch: true, revives: true, buysResearchSlot: true),
+    Profile(name: "spender", sessionHours: [8, 12.5, 18, 21.5], firstSessionMinutes: 12, sessionMinutes: 10,
+            decisionInterval: 2, usesAbilities: true, buysStarterPack: true, buysCharter: true,
+            speedsUpResearch: true, revives: true, buysResearchSlot: true,
+            gemsBoughtPerDay: 550, buysWorkshopWithGems: true, maxSpeedUpGems: 2_000),
 ]
 
 struct Target {
@@ -103,10 +113,27 @@ func spendResearch(_ meta: inout MetaGame, now: Date, profile: Profile) {
     }
     if profile.speedsUpResearch {
         for job in meta.save.researchJobs {
-            if let cost = meta.speedUpCost(job.kind, now: now), cost > 0, cost <= 40, meta.save.gems >= cost + 50 {
+            if let cost = meta.speedUpCost(job.kind, now: now), cost > 0, cost <= profile.maxSpeedUpGems, meta.save.gems >= cost + 50 {
                 meta.speedUp(job.kind, now: now)
             }
         }
+    }
+}
+
+/// After Scrap: the best-weighted workshop level for gems, keeping enough
+/// gems for a revive.
+func spendWorkshopGems(_ meta: inout MetaGame) {
+    let reserve = meta.balance.gemPrices.revive
+    while true {
+        var best: (WorkshopKind, Double)?
+        for kind in WorkshopKind.allCases {
+            let purchase = meta.workshopGemPurchase(kind, amount: .one)
+            guard purchase.levels > 0, purchase.gems + reserve <= meta.save.gems else { continue }
+            let score = Double(purchase.gems) / (workshopWeights[kind] ?? 0.1)
+            if best == nil || score < best!.1 { best = (kind, score) }
+        }
+        guard let pick = best else { return }
+        meta.buyWorkshopWithGems(pick.0, amount: .one)
     }
 }
 
@@ -114,6 +141,7 @@ func spend(_ meta: inout MetaGame, now: Date, profile: Profile) {
     meta.completeFinishedResearch(now: now)
     spendResearch(&meta, now: now, profile: profile)
     spendWorkshop(&meta)
+    if profile.buysWorkshopWithGems { spendWorkshopGems(&meta) }
 }
 
 var lastRunBossAlive = false
@@ -178,6 +206,7 @@ func simulatePlayer(profile: Profile, seed: UInt64, balance: Balance) -> Trace {
             }
             meta.refreshDaily(now: now)
             meta.claimLoginReward(now: now)
+            if index == 0, profile.gemsBoughtPerDay > 0 { meta.addGems(profile.gemsBoughtPerDay) }
             spend(&meta, now: now, profile: profile)
 
             let minutes = (day == 0 && index == 0) ? profile.firstSessionMinutes : profile.sessionMinutes

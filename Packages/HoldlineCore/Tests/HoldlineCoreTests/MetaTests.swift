@@ -75,6 +75,48 @@ final class MetaTests: XCTestCase {
         XCTAssertEqual(meta.workshopBonuses.fieldCap, 10)
     }
 
+    func testWorkshopWithGemsCostsGemsOnly() {
+        var meta = makeMeta()
+        // A new player is priced as if at wave 10: one run pays 75 Scrap.
+        XCTAssertEqual(meta.scrapPerTypicalRun, 75)
+        // Troop damage level 1 costs 20 Scrap = 20/75 of a run × 10 gems = 2.7 → 3 gems.
+        XCTAssertEqual(meta.workshopGemPurchase(.troopDamage, amount: .one).gems, 3)
+        XCTAssertFalse(meta.canBuyWorkshopWithGems(.troopDamage, amount: .one))
+        XCTAssertEqual(meta.buyWorkshopWithGems(.troopDamage, amount: .one), 0)
+
+        meta.addGems(100)
+        meta.addScrap(5)
+        XCTAssertEqual(meta.buyWorkshopWithGems(.troopDamage, amount: .one), 1)
+        XCTAssertEqual(meta.workshopLevel(.troopDamage), 1)
+        XCTAssertEqual(meta.save.gems, 97)
+        XCTAssertEqual(meta.save.scrap, 5, "gem purchases never touch Scrap")
+    }
+
+    func testWorkshopGemPricesFallAsScrapIncomeGrows() {
+        var meta = makeMeta()
+        let early = meta.gemsForScrap(1_000)
+        _ = meta.finishRun(result(wave: 40), now: start)
+        let later = meta.gemsForScrap(1_000)
+        XCTAssertLessThan(later, early)
+        XCTAssertEqual(meta.gemsForScrap(0), 0)
+        XCTAssertEqual(meta.gemsForScrap(0.001), 1, "anything costs at least one gem")
+    }
+
+    func testWorkshopWithGemsMaxAndCap() {
+        var meta = makeMeta()
+        meta.addGems(200)
+        let max = meta.workshopGemPurchase(.troopHP, amount: .max)
+        XCTAssertGreaterThan(max.levels, 1)
+        XCTAssertLessThanOrEqual(max.gems, 200)
+        XCTAssertEqual(meta.buyWorkshopWithGems(.troopHP, amount: .max), max.levels)
+        XCTAssertEqual(meta.save.gems, 200 - max.gems)
+
+        meta.addGems(1_000_000)
+        meta.buyWorkshopWithGems(.fieldCap, amount: .max)
+        XCTAssertEqual(meta.workshopLevel(.fieldCap), 10)
+        XCTAssertFalse(meta.canBuyWorkshopWithGems(.fieldCap, amount: .one))
+    }
+
     func testResearchRunsOnWallClockAndUnlocks() {
         var meta = makeMeta()
         XCTAssertEqual(meta.researchStatus(.unlockArchers), .locked)

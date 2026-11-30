@@ -44,12 +44,15 @@ def hold(b, position, ranged_offset=60):
     b["lane"]["troopHoldPosition"] = position
     b["lane"]["rangedHoldOffset"] = ranged_offset
 
-# Round 4: troops hold a line instead of marching to the enemy gate.
+def gem_price(b, gems_per_run):
+    b["gemPrices"]["workshopGemsPerRun"] = gems_per_run
+
+# Round 5b: the spender also pays to finish research (incl. workshop caps) at once.
 VARIANTS = {
-    "h4a-hold900": lambda b: hold(b, 900),
-    "h4b-hold750": lambda b: hold(b, 750),
-    "h4c-hold650": lambda b: hold(b, 650),
-    "h4d-hold550": lambda b: hold(b, 550),
+    "g5a-40-per-run": lambda b: gem_price(b, 40),
+    "g5b-20-per-run": lambda b: gem_price(b, 20),
+    "g5c-10-per-run": lambda b: gem_price(b, 10),
+    "g5d-5-per-run": lambda b: gem_price(b, 5),
 }
 
 def main(out):

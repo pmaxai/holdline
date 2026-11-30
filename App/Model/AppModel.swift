@@ -1,7 +1,18 @@
 import Foundation
+import StoreKit
 import SwiftUI
 import UIKit
 import HoldlineCore
+
+/// A gem purchase waiting for the player to confirm it.
+struct GemConfirmation: Identifiable {
+    let id = UUID()
+    let title: String
+    let gems: Int
+    /// Shown inside a sheet (the welcome-back sheet) rather than over the tabs.
+    let inSheet: Bool
+    let perform: () -> Void
+}
 
 enum AppTab: Hashable {
     case battle, workshop, lab, army, store
@@ -57,6 +68,7 @@ final class AppModel {
     var now = Date()
     var barrageAiming = false
     var showRetreatConfirm = false
+    var gemConfirmation: GemConfirmation?
     var newRecordThisRun = false
     private(set) var runStartBest = 0
     private(set) var storeMessage: String?
@@ -275,6 +287,13 @@ final class AppModel {
 
     func revive() {
         guard canRevive else { return }
+        confirmGems(balance.gemPrices.revive, for: String(localized: "Revive")) { [weak self] in
+            self?.performRevive()
+        }
+    }
+
+    private func performRevive() {
+        guard canRevive else { return }
         guard meta.buyRevive() else {
             showToast(String(localized: "Not enough gems"), systemImage: "diamond")
             return
@@ -434,6 +453,34 @@ final class AppModel {
 
     func buyWorkshop(_ kind: WorkshopKind, amount: BuyAmount) {
         let levels = meta.buyWorkshop(kind, amount: amount)
+        workshopBought(levels)
+    }
+
+    /// The gem price shown on a workshop row. With "Max" and too few gems
+    /// for even one level, the price of one level.
+    func workshopGemOffer(_ kind: WorkshopKind, amount: BuyAmount) -> (levels: Int, gems: Int, amount: BuyAmount) {
+        let purchase = meta.workshopGemPurchase(kind, amount: amount)
+        if purchase.levels == 0 {
+            let one = meta.workshopGemPurchase(kind, amount: .one)
+            return (one.levels, one.gems, .one)
+        }
+        return (purchase.levels, purchase.gems, amount)
+    }
+
+    func buyWorkshopWithGems(_ kind: WorkshopKind, amount: BuyAmount) {
+        let offer = workshopGemOffer(kind, amount: amount)
+        guard offer.levels > 0 else { return }
+        let name = String(localized: kind.name)
+        let title = offer.levels == 1
+            ? String(localized: "\(name), +1 level")
+            : String(localized: "\(name), +\(offer.levels) levels")
+        confirmGems(offer.gems, for: title) { [weak self] in
+            guard let self else { return }
+            self.workshopBought(self.meta.buyWorkshopWithGems(kind, amount: offer.amount))
+        }
+    }
+
+    private func workshopBought(_ levels: Int) {
         guard levels > 0 else { return }
         haptics.upgrade()
         audio.play(.upgrade)
@@ -486,6 +533,14 @@ final class AppModel {
     }
 
     func speedUp(_ kind: ResearchKind) {
+        let cost = meta.speedUpCost(kind, now: Date()) ?? 0
+        let name = String(localized: kind.name)
+        confirmGems(cost, for: String(localized: "Finish \(name) now")) { [weak self] in
+            self?.performSpeedUp(kind)
+        }
+    }
+
+    private func performSpeedUp(_ kind: ResearchKind) {
         guard meta.speedUp(kind, now: Date()) else {
             showToast(String(localized: "Not enough gems"), systemImage: "diamond")
             return
@@ -496,6 +551,13 @@ final class AppModel {
     }
 
     func buyResearchSlot() {
+        guard let price = meta.nextSlotPrice else { return }
+        confirmGems(price, for: String(localized: "Research slot")) { [weak self] in
+            self?.performBuyResearchSlot()
+        }
+    }
+
+    private func performBuyResearchSlot() {
         guard meta.buyResearchSlot() else {
             showToast(String(localized: "Not enough gems"), systemImage: "diamond")
             return
@@ -541,6 +603,16 @@ final class AppModel {
     }
 
     func collectOffline(doubled: Bool) {
+        guard doubled else {
+            performCollectOffline(doubled: false)
+            return
+        }
+        confirmGems(balance.gemPrices.doubleOffline, for: String(localized: "Double Scrap from offline patrol"), inSheet: true) { [weak self] in
+            self?.performCollectOffline(doubled: true)
+        }
+    }
+
+    private func performCollectOffline(doubled: Bool) {
         let amount = meta.collectOffline(now: Date(), doubled: doubled)
         sheet = nil
         if amount > 0 {
@@ -574,6 +646,13 @@ final class AppModel {
     }
 
     func buyOverclock() {
+        guard !meta.save.overclockNextRun else { return }
+        confirmGems(balance.gemPrices.overclock, for: String(localized: "Overclock")) { [weak self] in
+            self?.performBuyOverclock()
+        }
+    }
+
+    private func performBuyOverclock() {
         if meta.buyOverclock() {
             showToast(String(localized: "Overclock ready: 2× Scrap next run"), systemImage: "bolt.circle.fill")
             persist()
@@ -583,6 +662,13 @@ final class AppModel {
     }
 
     func buySkin(_ id: String) {
+        guard let skin = balance.skinDef(id) else { return }
+        confirmGems(skin.price, for: SkinNames.name(id)) { [weak self] in
+            self?.performBuySkin(id)
+        }
+    }
+
+    private func performBuySkin(_ id: String) {
         if meta.buySkin(id) {
             equipSkin(id)
         } else {
@@ -594,6 +680,45 @@ final class AppModel {
         meta.equipSkin(id)
         battle.scene?.skin = meta.equippedSkin
         persist()
+    }
+
+    // MARK: - Gem purchases
+
+    /// Every gem purchase goes through one confirmation. The real-money value
+    /// sits behind an info button there. Without enough gems, the Store opens.
+    func confirmGems(_ gems: Int, for title: String, inSheet: Bool = false, perform: @escaping () -> Void) {
+        guard gems > 0 else {
+            perform()
+            return
+        }
+        guard meta.save.gems >= gems else {
+            showToast(String(localized: "Not enough gems"), systemImage: "diamond")
+            if !inSheet { tab = .store }
+            return
+        }
+        gemConfirmation = GemConfirmation(title: title, gems: gems, inSheet: inSheet, perform: perform)
+    }
+
+    func confirmPendingGems() {
+        let request = gemConfirmation
+        gemConfirmation = nil
+        request?.perform()
+    }
+
+    func cancelPendingGems() {
+        gemConfirmation = nil
+    }
+
+    /// What `gems` cost in real money at the price of the smallest gem pack,
+    /// formatted in the player's App Store currency. Nil until prices load.
+    func moneyValue(ofGems gems: Int) -> String? {
+        let packs = StoreService.gemPackIDs.compactMap { id -> (product: Product, gems: Int)? in
+            guard let product = store.product(id), let packGems = balance.productDef(id)?.gems, packGems > 0 else { return nil }
+            return (product, packGems)
+        }
+        guard let smallest = packs.min(by: { $0.gems < $1.gems }) else { return nil }
+        let value = smallest.product.price * Decimal(gems) / Decimal(smallest.gems)
+        return value.formatted(smallest.product.priceFormatStyle)
     }
 
     // MARK: - Settings

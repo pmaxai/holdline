@@ -299,6 +299,7 @@ struct WelcomeBackView: View {
             Spacer(minLength: 0)
         }
         .padding(24)
+        .overlay { GemConfirmOverlay(inSheet: true) }
         .presentationDetents([.medium])
         .presentationBackground(Theme.background)
         .interactiveDismissDisabled()
