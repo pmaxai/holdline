@@ -7,6 +7,7 @@ struct StoreView: View {
 
     var body: some View {
         let meta = model.meta
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ScreenHeader(title: "Store") {
@@ -38,8 +39,9 @@ struct StoreView: View {
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .padding(.horizontal, 20)
                     .padding(.top, 4)
+                    .id("gems")
 
-                if model.store.products.isEmpty {
+                if !model.store.hasCatalog {
                     HStack(spacing: 10) {
                         if model.store.isLoading { ProgressView() }
                         Text(model.store.isLoading ? LocalizedStringKey("Loading the store…") : LocalizedStringKey("The store isn't available right now."))
@@ -103,6 +105,18 @@ struct StoreView: View {
                     .padding(.bottom, 28)
             }
         }
+        .onAppear {
+            if let anchor = model.demo?.storeAnchor {
+                DispatchQueue.main.async { proxy.scrollTo(anchor, anchor: .top) }
+            }
+        }
+        }
+        // Scrolled content slides under a solid strip behind the status bar.
+        .overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 0)
+                .background(Theme.background.ignoresSafeArea(edges: .top))
+        }
         .background(Theme.background.ignoresSafeArea())
         .task {
             if model.store.products.isEmpty { await model.store.loadProducts() }
@@ -127,7 +141,7 @@ private struct GemPackCard: View {
                     .frame(height: 34)
                 Text(verbatim: BigNumber.format(Double(gems)))
                     .font(Theme.number(20, weight: .heavy))
-                Text(model.store.product(productID)?.displayName ?? "")
+                Text(verbatim: model.store.displayName(productID))
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
@@ -245,7 +259,6 @@ struct OfferView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Capsule().fill(Theme.stroke).frame(width: 40, height: 5).padding(.top, 8)
             Text(productID == StoreService.charterID ? LocalizedStringKey("All research slots are busy") : LocalizedStringKey("A boost for your army"))
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
                 .multilineTextAlignment(.center)
@@ -256,7 +269,9 @@ struct OfferView: View {
             Spacer(minLength: 0)
         }
         .padding(20)
+        .padding(.top, 12)
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
     }
 }

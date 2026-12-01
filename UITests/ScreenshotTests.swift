@@ -88,6 +88,25 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Review screenshots for the in-app purchases (App Store Connect › In-App
+    /// Purchases › Review Information). English, with the US prices.
+    func testInAppPurchaseReviewScreenshots() throws {
+        let screens: [(String, String)] = [
+            ("iap-offers", "iap-1-store-offers"),
+            ("iap-gems", "iap-2-gem-packs"),
+            ("iap-starter", "iap-3-starter-pack"),
+            ("iap-charter", "iap-4-commanders-charter"),
+        ]
+        for (screen, name) in screens {
+            let app = XCUIApplication()
+            app.launchArguments += ["-HLDemo", screen, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            app.launch()
+            sleep(4)
+            save(name: name, language: "iap")
+            app.terminate()
+        }
+    }
+
     private func waitForValue(of element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {
         let predicate = NSPredicate { object, _ in
             ((object as? XCUIElement)?.value as? String ?? "").contains(text)

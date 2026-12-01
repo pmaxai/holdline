@@ -19,6 +19,9 @@ final class StoreService {
     static var allIDs: [String] { gemPackIDs + [starterPackID, charterID] }
 
     private(set) var products: [String: Product] = [:]
+    /// Names and prices shown instead of StoreKit's in demo mode only, for
+    /// App Review screenshots that match the App Store Connect set-up.
+    var demoCatalog: [String: (name: String, price: String)]?
     private(set) var isLoading = false
     private(set) var loadFailed = false
     private(set) var purchasing: String?
@@ -48,7 +51,12 @@ final class StoreService {
 
     func product(_ id: String) -> Product? { products[id] }
 
-    func price(_ id: String) -> String? { products[id]?.displayPrice }
+    func price(_ id: String) -> String? { demoCatalog?[id]?.price ?? products[id]?.displayPrice }
+
+    func displayName(_ id: String) -> String { demoCatalog?[id]?.name ?? products[id]?.displayName ?? "" }
+
+    /// True once there is something to show: StoreKit's products or the demo catalog.
+    var hasCatalog: Bool { !products.isEmpty || demoCatalog != nil }
 
     func loadProducts() async {
         guard !isLoading else { return }

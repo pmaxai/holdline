@@ -3,10 +3,17 @@ import HoldlineCore
 
 /// A mid-game state for App Store screenshots and UI tests. Enabled with the
 /// launch argument `-HLDemo <tab>` (battle, workshop, lab, army, store,
-/// missions). Nothing is saved and no sign-in prompts appear.
+/// missions, and iap-offers, iap-gems, iap-starter, iap-charter for the
+/// in-app purchase review screenshots). Nothing is saved and no sign-in
+/// prompts appear.
 struct DemoMode {
     var tab: AppTab
     var sheet: ActiveSheet?
+    /// Show the review catalog's names and US prices in the Store, since a
+    /// simulator in CI has no App Store to load them from.
+    var reviewPrices = false
+    /// Scroll the Store to this section when it appears ("gems").
+    var storeAnchor: String?
     var seed: UInt64 = 2026
     var startWave = 19
     var prewarmSeconds = 40.0
@@ -20,9 +27,26 @@ struct DemoMode {
         case "army": return DemoMode(tab: .army)
         case "store": return DemoMode(tab: .store)
         case "missions": return DemoMode(tab: .battle, sheet: .missions)
+        case "iap-offers": return DemoMode(tab: .store, reviewPrices: true)
+        case "iap-gems": return DemoMode(tab: .store, reviewPrices: true, storeAnchor: "gems")
+        case "iap-starter": return DemoMode(tab: .store, sheet: .starterPack, reviewPrices: true)
+        case "iap-charter": return DemoMode(tab: .store, sheet: .charter, reviewPrices: true)
         default: return DemoMode(tab: .battle)
         }
     }
+
+    /// The products as set up in App Store Connect (US prices), for the
+    /// review screenshots. Real players always see StoreKit's prices.
+    static let reviewCatalog: [String: (name: String, price: String)] = [
+        "holdline.gems.pouch": ("Gem pouch", "$0.99"),
+        "holdline.gems.bag": ("Gem bag", "$4.99"),
+        "holdline.gems.chest": ("Gem chest", "$9.99"),
+        "holdline.gems.crate": ("Gem crate", "$19.99"),
+        "holdline.gems.trove": ("Gem trove", "$49.99"),
+        "holdline.gems.vault": ("Gem vault", "$99.99"),
+        "holdline.starterpack": ("Starter Pack", "$4.99"),
+        "holdline.charter": ("Commander's Charter", "$9.99"),
+    ]
 
     func makeSave(now: Date, balance: Balance) -> SaveData {
         var save = SaveData(now: now.addingTimeInterval(-5 * 86_400))

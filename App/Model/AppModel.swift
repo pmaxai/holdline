@@ -99,6 +99,7 @@ final class AppModel {
         }
         meta = MetaGame(save: save, balance: balance)
         if let demo { tab = demo.tab }
+        if demo?.reviewPrices == true { store.demoCatalog = DemoMode.reviewCatalog }
         wire()
     }
 
