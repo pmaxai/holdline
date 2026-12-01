@@ -78,31 +78,41 @@ private struct BattleTopBar: View {
     @Environment(AppModel.self) var model
     let hud: HUDSnapshot
 
+    // Every row has a fixed height and every text stays on one line, so the
+    // bar (and the battlefield under it) never changes size during a run.
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text("Wave \(hud.wave)")
-                            .font(Theme.number(22, weight: .heavy))
-                            .foregroundStyle(model.newRecordThisRun ? Theme.coins : Theme.text)
-                            .shadow(color: model.newRecordThisRun ? Theme.coins.opacity(0.7) : .clear, radius: 8)
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Wave \(hud.wave)")
+                        .font(Theme.number(22, weight: .heavy))
+                        .foregroundStyle(model.newRecordThisRun ? Theme.coins : Theme.text)
+                        .shadow(color: model.newRecordThisRun ? Theme.coins.opacity(0.7) : .clear, radius: 8)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    HStack(spacing: 5) {
+                        Text("Best \(model.meta.bestWave)")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Theme.secondaryText)
                         if hud.bossWave {
                             Text("BOSS")
-                                .font(.system(size: 11, weight: .black, design: .rounded))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
+                                .font(.system(size: 9, weight: .black, design: .rounded))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
                                 .background(Capsule().fill(Theme.danger))
                         }
                     }
-                    Text("Best \(model.meta.bestWave)")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 CurrencyLabel(.coins, hud.coins, size: 18)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: 84, alignment: .trailing)
                     .accessibilityLabel(Text("Coins"))
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     iconButton("checklist", badge: model.missionBadge, label: "Missions") { model.sheet = .missions }
                         .accessibilityIdentifier("missionsButton")
                     speedButton
@@ -110,7 +120,9 @@ private struct BattleTopBar: View {
                         .disabled(!model.battle.isRunning || hud.state != .running)
                     iconButton("gearshape.fill", badge: 0, label: "Settings") { model.sheet = .settings }
                 }
+                .fixedSize()
             }
+            .frame(height: 42)
             HStack(spacing: 8) {
                 Image(systemName: "building.columns.fill")
                     .font(.system(size: 12))
@@ -118,9 +130,13 @@ private struct BattleTopBar: View {
                 ProgressBar(value: hud.bastionFraction, color: hud.bastionFraction > 0.35 ? Theme.player : Theme.danger, height: 8)
                 Text(verbatim: "\(BigNumber.format(hud.bastionHP.rounded(.up)))/\(BigNumber.format(hud.bastionMaxHP))")
                     .font(Theme.number(12, weight: .semibold))
+                    .monospacedDigit()
                     .foregroundStyle(Theme.secondaryText)
-                    .frame(minWidth: 70, alignment: .trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 78, alignment: .trailing)
             }
+            .frame(height: 14)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Citadel HP"))
             .accessibilityValue(Text(verbatim: "\(Int(hud.bastionHP)) / \(Int(hud.bastionMaxHP))"))
@@ -134,10 +150,14 @@ private struct BattleTopBar: View {
                 }
                 Text("\(hud.troops)/\(hud.fieldCap)")
                     .font(Theme.number(12, weight: .semibold))
+                    .monospacedDigit()
                     .foregroundStyle(Theme.secondaryText)
-                    .frame(minWidth: 70, alignment: .trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: 78, alignment: .trailing)
                     .accessibilityLabel(Text("Troops \(hud.troops) of \(hud.fieldCap)"))
             }
+            .frame(height: 24)
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)
@@ -157,8 +177,10 @@ private struct BattleTopBar: View {
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(enabled ? Theme.text : Theme.tertiaryText)
                 CurrencyLabel(.coins, hud.nextWaveCost, size: 12)
+                    .lineLimit(1)
                     .opacity(enabled ? 1 : 0.5)
             }
+            .fixedSize()
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Capsule().fill(Theme.panelRaised))
@@ -178,7 +200,7 @@ private struct BattleTopBar: View {
             Text(verbatim: "\(model.meta.gameSpeed)×")
                 .font(Theme.number(14, weight: .heavy))
                 .foregroundStyle(model.meta.maxGameSpeed > 1 ? Theme.text : Theme.tertiaryText)
-                .frame(width: 36, height: 36)
+                .frame(width: 34, height: 34)
                 .background(Circle().fill(Theme.panelRaised))
         }
         .accessibilityLabel(Text("Game speed"))
@@ -190,7 +212,7 @@ private struct BattleTopBar: View {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.text)
-                .frame(width: 36, height: 36)
+                .frame(width: 34, height: 34)
                 .background(Circle().fill(Theme.panelRaised))
                 .overlay(alignment: .topTrailing) {
                     if badge > 0 {
@@ -321,6 +343,8 @@ private struct UpgradeTile: View {
                         .font(Theme.number(12, weight: .bold))
                         .foregroundStyle(Theme.secondaryText)
                 }
+                .lineLimit(1)
+                .frame(height: 16)
                 Text(upgrade.kind.name)
                     .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(Theme.text)
@@ -334,9 +358,12 @@ private struct UpgradeTile: View {
                         .foregroundStyle(Theme.success)
                 } else {
                     CurrencyLabel(.coins, upgrade.cost, size: 12)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .opacity(upgrade.affordable ? 1 : 0.5)
                 }
             }
+            .frame(height: 64)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
             .background(

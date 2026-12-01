@@ -15,7 +15,7 @@ public enum AbilityKind: String, Codable, CaseIterable, Sendable, Hashable {
 }
 
 public enum InRunUpgradeKind: String, Codable, CaseIterable, Sendable, Hashable {
-    case troopDamage, troopHP, spawnSpeed, fieldCap, bastionHP, bastionRegen, turretDamage, coinBonus
+    case troopDamage, troopHP, spawnSpeed, bastionHP, bastionRegen, turretDamage, coinBonus
 }
 
 public enum WorkshopKind: String, Codable, CaseIterable, Sendable, Hashable {
@@ -66,6 +66,41 @@ public struct BastionConfig: Codable, Sendable {
     public var turretDamage: Double
     public var turretInterval: Double
     public var turretRange: Double
+    /// The Citadel's ward: troops this close to the Citadel front fight
+    /// harder and take less damage, so a broken line can still recover.
+    public var wardRangeValue: Double?
+    public var wardDamageBonusValue: Double?
+    public var wardDamageReductionValue: Double?
+    /// Enemies the crystal hits with each shot (nearest first).
+    public var turretTargetsValue: Int?
+    /// Share of enemy damage the Citadel's walls let through.
+    public var damageTakenValue: Double?
+    /// Extra troop spawn speed while an enemy is inside the ward.
+    public var wardSpawnSpeedValue: Double?
+    /// Most enemies that can strike the Citadel at once; the rest wait their
+    /// turn at the wall. Nil means no limit.
+    public var wallAttackersValue: Int?
+
+    public var wardRange: Double { wardRangeValue ?? 0 }
+    public var wardDamageBonus: Double { wardDamageBonusValue ?? 0 }
+    public var wardDamageReduction: Double { wardDamageReductionValue ?? 0 }
+    public var turretTargets: Int { max(1, turretTargetsValue ?? 1) }
+    public var damageTaken: Double { damageTakenValue ?? 1 }
+    public var wardSpawnSpeed: Double { wardSpawnSpeedValue ?? 0 }
+    public var wallAttackers: Int { max(1, wallAttackersValue ?? Int.max) }
+    /// Where the ward ends, measured along the lane.
+    public var wardEdge: Double { frontPosition + wardRange }
+
+    enum CodingKeys: String, CodingKey {
+        case hp, regen, frontPosition, turretDamage, turretInterval, turretRange
+        case wardRangeValue = "wardRange"
+        case wardDamageBonusValue = "wardDamageBonus"
+        case wardDamageReductionValue = "wardDamageReduction"
+        case turretTargetsValue = "turretTargets"
+        case damageTakenValue = "damageTaken"
+        case wardSpawnSpeedValue = "wardSpawnSpeed"
+        case wallAttackersValue = "wallAttackers"
+    }
 }
 
 public struct TroopDef: Codable, Sendable {
@@ -217,6 +252,9 @@ public struct GemPrices: Codable, Sendable {
     /// Gem prices assume at least this best wave, so they don't spike for
     /// brand-new players (default 10).
     public var workshopReferenceWave: Int?
+    /// Most gems one workshop level can cost (default 30,000). Prices climb
+    /// towards it with the level and reach it at the item's last level.
+    public var workshopLevelGemCap: Int?
 }
 
 public struct MissionTemplate: Codable, Sendable, Equatable {

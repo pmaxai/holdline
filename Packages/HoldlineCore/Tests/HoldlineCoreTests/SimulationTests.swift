@@ -4,7 +4,8 @@ import XCTest
 final class SimulationTests: XCTestCase {
     let balance = BalanceLoader.bundled()
 
-    private func play(_ setup: RunSetup, maxSeconds: Double = 3600) -> BattleSimulation {
+    private func play(_ setup: RunSetup, maxSeconds: Double = 3600, balance: Balance? = nil) -> BattleSimulation {
+        let balance = balance ?? self.balance
         let sim = BattleSimulation(balance: balance, setup: setup)
         sim.emitsDetailedEvents = false
         let maxTicks = Int(maxSeconds * Double(balance.lane.ticksPerSecond))
@@ -42,17 +43,47 @@ final class SimulationTests: XCTestCase {
         XCTAssertLessThanOrEqual(sim.aliveTroops, sim.fieldCap)
     }
 
-    func testFieldCapUpgradeEveryTwoLevels() {
-        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 3, workshop: {
-            var bonuses = WorkshopBonuses()
-            bonuses.startingCoins = 1_000
-            return bonuses
-        }()))
-        XCTAssertEqual(sim.fieldCap, 12)
-        sim.buy(.fieldCap)
-        XCTAssertEqual(sim.fieldCap, 12)
-        sim.buy(.fieldCap)
-        XCTAssertEqual(sim.fieldCap, 13)
+    func testFieldCapComesFromTheForgeOnly() {
+        XCTAssertFalse(InRunUpgradeKind.allCases.map(\.rawValue).contains("fieldCap"))
+        XCTAssertEqual(BattleSimulation(balance: balance, setup: RunSetup(seed: 3)).fieldCap, 12)
+        var bonuses = WorkshopBonuses()
+        bonuses.fieldCap = 25
+        XCTAssertEqual(BattleSimulation(balance: balance, setup: RunSetup(seed: 3, workshop: bonuses)).fieldCap, 37)
+    }
+
+    func testTroopsSpreadTheirFire() {
+        var bonuses = WorkshopBonuses()
+        bonuses.fieldCap = 10
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 5, troops: [.pikeman, .archer], workshop: bonuses, startWave: 8))
+        sim.emitsDetailedEvents = false
+        var mostTargets = 0
+        for _ in 0..<(30 * 90) where sim.state == .running {
+            sim.step()
+            sim.discardEvents()
+            let targets = Set(sim.units.filter { $0.alive && $0.side == .player && $0.attacking }.map(\.targetID))
+            XCTAssertFalse(targets.contains(-1), "an attacking troop always knows its target")
+            mostTargets = max(mostTargets, targets.count)
+        }
+        XCTAssertGreaterThanOrEqual(mostTargets, 3, "troops should not all shoot the same enemy")
+    }
+
+    func testCitadelWardBuysTime() {
+        var plain = balance
+        plain.bastion.wardRangeValue = nil
+        plain.bastion.turretTargetsValue = nil
+        plain.bastion.damageTakenValue = nil
+        plain.bastion.wardSpawnSpeedValue = nil
+        XCTAssertGreaterThan(balance.bastion.wardRange, 0)
+        XCTAssertGreaterThan(balance.bastion.turretTargets, 1)
+        XCTAssertLessThan(balance.bastion.damageTaken, 1)
+        var warded: [Double] = []
+        var unwarded: [Double] = []
+        for seed in UInt64(1)...4 {
+            let setup = RunSetup(seed: seed, troops: [.pikeman, .archer])
+            warded.append(play(setup, balance: balance).time)
+            unwarded.append(play(setup, balance: plain).time)
+        }
+        XCTAssertGreaterThan(warded.reduce(0, +), unwarded.reduce(0, +), "the ward should keep the Citadel standing longer")
     }
 
     func testUpgradeCostsCoins() {

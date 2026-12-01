@@ -55,7 +55,7 @@ final class MetaTests: XCTestCase {
         var meta = makeMeta()
         meta.addScrap(1_000)
         XCTAssertEqual(meta.buyWorkshop(.troopDamage, amount: .one), 1)
-        XCTAssertEqual(meta.save.scrap, 980)
+        XCTAssertEqual(meta.save.scrap, 1_000 - balance.workshopDef(.troopDamage).baseCost)
         let ten = meta.workshopPurchase(.troopDamage, amount: .ten)
         XCTAssertEqual(ten.levels, 10)
         XCTAssertEqual(meta.buyWorkshop(.troopDamage, amount: .ten), 10)
@@ -70,16 +70,17 @@ final class MetaTests: XCTestCase {
         var meta = makeMeta()
         meta.addScrap(1e12)
         meta.buyWorkshop(.fieldCap, amount: .max)
-        XCTAssertEqual(meta.workshopLevel(.fieldCap), 10)
+        XCTAssertEqual(meta.workshopLevel(.fieldCap), 25)
         XCTAssertFalse(meta.canBuyWorkshop(.fieldCap, amount: .one))
-        XCTAssertEqual(meta.workshopBonuses.fieldCap, 10)
+        XCTAssertEqual(meta.workshopBonuses.fieldCap, 25)
     }
 
     func testWorkshopWithGemsCostsGemsOnly() {
         var meta = makeMeta()
         // A new player is priced as if at wave 10: one run pays 75 Scrap.
         XCTAssertEqual(meta.scrapPerTypicalRun, 75)
-        // Troop damage level 1 costs 20 Scrap = 20/75 of a run × 10 gems = 2.7 → 3 gems.
+        // Troop damage level 1 costs 25 Scrap = 25/75 of a run × 10 gems = 3.3,
+        // but the first of 100 levels may cost at most 30,000 × (1/100)² = 3 gems.
         XCTAssertEqual(meta.workshopGemPurchase(.troopDamage, amount: .one).gems, 3)
         XCTAssertFalse(meta.canBuyWorkshopWithGems(.troopDamage, amount: .one))
         XCTAssertEqual(meta.buyWorkshopWithGems(.troopDamage, amount: .one), 0)
@@ -113,8 +114,22 @@ final class MetaTests: XCTestCase {
 
         meta.addGems(1_000_000)
         meta.buyWorkshopWithGems(.fieldCap, amount: .max)
-        XCTAssertEqual(meta.workshopLevel(.fieldCap), 10)
+        XCTAssertEqual(meta.workshopLevel(.fieldCap), 25)
         XCTAssertFalse(meta.canBuyWorkshopWithGems(.fieldCap, amount: .one))
+    }
+
+    func testNoWorkshopLevelCostsMoreThan30kGems() {
+        var meta = makeMeta()
+        for kind in WorkshopKind.allCases {
+            let last = balance.workshopDef(kind).maxLevel
+            meta.save.workshop[kind] = last - 1
+            let price = meta.workshopGemPurchase(kind, amount: .one)
+            XCTAssertEqual(price.levels, 1, "\(kind)")
+            XCTAssertLessThanOrEqual(price.gems, 30_000, "\(kind)")
+            XCTAssertLessThanOrEqual(meta.workshopLevelGemCeiling(kind, level: last + 50), 30_000, "\(kind)")
+        }
+        // Earlier levels sit well below the cap.
+        XCTAssertLessThanOrEqual(meta.workshopLevelGemCeiling(.troopDamage, level: 49), 7_500)
     }
 
     func testResearchRunsOnWallClockAndUnlocks() {

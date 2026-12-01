@@ -47,12 +47,46 @@ def hold(b, position, ranged_offset=60):
 def gem_price(b, gems_per_run):
     b["gemPrices"]["workshopGemsPerRun"] = gems_per_run
 
-# Round 5b: the spender also pays to finish research (incl. workshop caps) at once.
+def no_ward(b):
+    for key in ["turretTargets", "damageTaken", "wardRange", "wardDamageBonus", "wardDamageReduction", "wardSpawnSpeed"]:
+        b["bastion"].pop(key, None)
+
+def old_curves(b):
+    old = {"troopDamage": (20, 1.15), "attackSpeed": (30, 1.17), "archerRange": (40, 1.18), "critChance": (50, 1.18),
+           "turretDamage": (20, 1.15), "troopHP": (20, 1.15), "bastionHP": (20, 1.15), "bastionRegen": (30, 1.16),
+           "shieldBlock": (40, 1.18), "fieldCap": (200, 1.6), "coinsPerKill": (25, 1.15), "scrapPerRun": (40, 1.17),
+           "startingCoins": (30, 1.15), "offlineRate": (60, 1.2), "bossBounty": (35, 1.17)}
+    for w in b["workshop"]:
+        w["baseCost"], w["growth"] = old[w["kind"]]
+
+def bastion(b, **values):
+    b["bastion"].update(values)
+
+def scaled(*changes):
+    def apply(b):
+        for change in changes:
+            change(b)
+    return apply
+
+def enemy_scale(b, hp, damage):
+    for e in b["enemies"]:
+        if not e.get("isBoss"):
+            e["hp"] = round(e["hp"] * hp, 1)
+            e["damage"] = round(e["damage"] * damage, 1)
+
+WALL6 = lambda b: bastion(b, wallAttackers=6)
+BOSS = lambda hp: (lambda b: boss(b, hp=hp))
+
+HP2 = lambda b: enemy_scale(b, 2, 1.3)
+
+HP25 = lambda b: enemy_scale(b, 2.5, 1.5)
+
+# Round 6 result (shipped in balance version 4): enemies 2.5× HP and 1.5×
+# damage, boss 4500 HP / 50 damage, wall limit 5. Session 1 14, day 1 24,
+# day 3 34, day 7 45; last stand about 36 s, 4.7 ward holds per run.
 VARIANTS = {
-    "g5a-40-per-run": lambda b: gem_price(b, 40),
-    "g5b-20-per-run": lambda b: gem_price(b, 20),
-    "g5c-10-per-run": lambda b: gem_price(b, 10),
-    "g5d-5-per-run": lambda b: gem_price(b, 5),
+    "r7-shipped": lambda b: None,
+    "r7-no-ward": no_ward,
 }
 
 def main(out):

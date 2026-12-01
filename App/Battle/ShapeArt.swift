@@ -469,6 +469,29 @@ enum ShapeArt {
         }
     }
 
+    /// The Citadel's ward: a glow that is brightest at the Citadel and fades
+    /// out towards a dashed rune edge at the top.
+    static func wardZoneImage(width: CGFloat, height: CGFloat, color: UIColor) -> UIImage {
+        let format = UIGraphicsImageRendererFormat.preferred()
+        format.opaque = false
+        let size = CGSize(width: max(8, width), height: max(8, height))
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        return renderer.image { context in
+            let cg = context.cgContext
+            let colors = [color.withAlphaComponent(0).cgColor, color.withAlphaComponent(0.2).cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+            }
+            cg.setShadow(offset: .zero, blur: 4, color: color.cgColor)
+            cg.setStrokeColor(color.withAlphaComponent(0.8).cgColor)
+            cg.setLineWidth(1.5)
+            cg.setLineDash(phase: 0, lengths: [7, 6])
+            cg.move(to: CGPoint(x: 8, y: 2))
+            cg.addLine(to: CGPoint(x: size.width - 8, y: 2))
+            cg.strokePath()
+        }
+    }
+
     /// A soft round glow, tinted at runtime (particles, motes, bolts).
     static func softDot(diameter: CGFloat) -> UIImage {
         let format = UIGraphicsImageRendererFormat.preferred()

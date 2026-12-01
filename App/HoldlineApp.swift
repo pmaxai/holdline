@@ -17,12 +17,31 @@ struct HoldlineApp: App {
 struct RootView: View {
     @Environment(AppModel.self) var model
     @Environment(\.scenePhase) var scenePhase
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    /// Animation frame of the Battle tab icon while a battle runs elsewhere.
+    @State private var battleIconFrame = 0
+
+    /// A battle is being fought while the player looks at another tab.
+    private var battleInBackground: Bool {
+        model.battle.isFighting && model.tab != .battle
+    }
 
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
             BattleView()
-                .tabItem { Label("Battle", systemImage: "shield.lefthalf.filled") }
+                .tabItem {
+                    if battleInBackground {
+                        Label {
+                            Text("Battle")
+                        } icon: {
+                            BattleTabIcon.image(frame: battleIconFrame)
+                        }
+                        .accessibilityValue(Text("Battle in progress"))
+                    } else {
+                        Label("Battle", systemImage: BattleTabIcon.symbol)
+                    }
+                }
                 .tag(AppTab.battle)
             WorkshopView()
                 .tabItem { Label("Forge", systemImage: "hammer.fill") }
@@ -62,6 +81,14 @@ struct RootView: View {
             }
         }
         .animation(.spring(duration: 0.35), value: model.toast)
+        .task(id: battleInBackground) {
+            // Shimmer the Battle tab icon about 12 times a second.
+            guard battleInBackground, !reduceMotion else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(85))
+                battleIconFrame &+= 1
+            }
+        }
         .task { model.start() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

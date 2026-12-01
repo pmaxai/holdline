@@ -55,6 +55,15 @@ final class ScreenshotTests: XCTestCase {
         sleep(8)
         save(name: "02-after-upgrade", language: "smoke")
         XCTAssertEqual(app.state, .runningForeground)
+
+        // For review only: the Battle tab icon shimmers while the run goes on
+        // behind another tab.
+        let forge = app.tabBars.buttons["Forge"]
+        if forge.waitForExistence(timeout: 5) {
+            forge.tap()
+            sleep(2)
+            save(name: "03-battle-in-background", language: "smoke")
+        }
     }
 
     func testScreenshots() throws {
