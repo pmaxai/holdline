@@ -45,6 +45,17 @@
         }
       }
     },
+    "%lld Essence": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Essenz"
+          }
+        }
+      }
+    },
     "%lld gems": {
       "extractionState": "manual",
       "localizations": {
@@ -52,17 +63,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Edelsteine"
-          }
-        }
-      }
-    },
-    "%lld Scrap": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Schrott"
           }
         }
       }
@@ -100,6 +100,17 @@
         }
       }
     },
+    "+%@ Essence": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ Essenz"
+          }
+        }
+      }
+    },
     "+%@ HP/s": {
       "extractionState": "manual",
       "localizations": {
@@ -107,17 +118,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%@ LP/s"
-          }
-        }
-      }
-    },
-    "+%@ Scrap": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%@ Schrott"
           }
         }
       }
@@ -177,13 +177,13 @@
         }
       }
     },
-    "2× Scrap for your next run.": {
+    "2× Essence for your next run.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "2× Schrott in deiner nächsten Runde."
+            "value": "2× Essenz in deiner nächsten Runde."
           }
         }
       }
@@ -309,6 +309,17 @@
         }
       }
     },
+    "Arcanum": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkanum"
+          }
+        }
+      }
+    },
     "Archer": {
       "extractionState": "manual",
       "localizations": {
@@ -397,50 +408,6 @@
         }
       }
     },
-    "Barrage": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sperrfeuer"
-          }
-        }
-      }
-    },
-    "Barrage ability": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fähigkeit Sperrfeuer"
-          }
-        }
-      }
-    },
-    "Bastion HP": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bastion-LP"
-          }
-        }
-      }
-    },
-    "Bastion regeneration": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bastion-Regeneration"
-          }
-        }
-      }
-    },
     "Battle": {
       "extractionState": "manual",
       "localizations": {
@@ -518,28 +485,6 @@
         }
       }
     },
-    "Breaker": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brecher"
-          }
-        }
-      }
-    },
-    "Brute": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koloss"
-          }
-        }
-      }
-    },
     "Buy": {
       "extractionState": "manual",
       "localizations": {
@@ -573,6 +518,17 @@
         }
       }
     },
+    "Buy %lld forge levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaufe %lld Schmiedestufen"
+          }
+        }
+      }
+    },
     "Buy %lld in-run upgrades": {
       "extractionState": "manual",
       "localizations": {
@@ -580,17 +536,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaufe %lld Upgrades im Kampf"
-          }
-        }
-      }
-    },
-    "Buy %lld workshop levels": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaufe %lld Werkstattstufen"
           }
         }
       }
@@ -606,13 +551,13 @@
         }
       }
     },
-    "Buy Troop damage. Workshop upgrades last forever.": {
+    "Buy Troop damage. Forge upgrades last forever.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaufe Truppenschaden. Werkstatt-Upgrades bleiben für immer."
+            "value": "Kaufe Truppenschaden. Schmiede-Upgrades bleiben für immer."
           }
         }
       }
@@ -635,6 +580,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Günstiger Nahkämpfer"
+          }
+        }
+      }
+    },
+    "Citadel HP": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zitadellen-LP"
+          }
+        }
+      }
+    },
+    "Citadel regeneration": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zitadellen-Regeneration"
           }
         }
       }
@@ -705,24 +672,35 @@
         }
       }
     },
-    "Collect offline Scrap": {
+    "Collect offline Essence": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offline-Schrott einsammeln"
+            "value": "Offline-Essenz einsammeln"
           }
         }
       }
     },
-    "Colour palettes, trails and Bastion styles in the Army tab.": {
+    "Colossus": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Farbpaletten, Spuren und Bastion-Stile im Tab Armee."
+            "value": "Koloss"
+          }
+        }
+      }
+    },
+    "Colour palettes, trails and Citadel styles in the Army tab.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbpaletten, Spuren und Zitadellen-Stile im Tab Armee."
           }
         }
       }
@@ -815,6 +793,17 @@
         }
       }
     },
+    "Crystal damage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kristallschaden"
+          }
+        }
+      }
+    },
     "Daily login": {
       "extractionState": "manual",
       "localizations": {
@@ -903,6 +892,17 @@
         }
       }
     },
+    "Double Essence from offline patrol": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doppelte Essenz aus der Offline-Patrouille"
+          }
+        }
+      }
+    },
     "Double it for": {
       "extractionState": "manual",
       "localizations": {
@@ -910,28 +910,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verdoppeln für"
-          }
-        }
-      }
-    },
-    "Double Scrap from offline patrol": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doppelter Schrott aus der Offline-Patrouille"
-          }
-        }
-      }
-    },
-    "Drone": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drohne"
           }
         }
       }
@@ -947,13 +925,13 @@
         }
       }
     },
-    "Earn %lld Scrap from runs": {
+    "Earn %lld Essence from runs": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verdiene %lld Schrott in Runden"
+            "value": "Verdiene %lld Essenz in Runden"
           }
         }
       }
@@ -1020,6 +998,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Angelegt"
+          }
+        }
+      }
+    },
+    "Essence": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essenz"
+          }
+        }
+      }
+    },
+    "Essence (overclocked 2×)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essenz (übertaktet 2×)"
+          }
+        }
+      }
+    },
+    "Essence per run": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essenz pro Runde"
           }
         }
       }
@@ -1134,6 +1145,28 @@
         }
       }
     },
+    "Forge": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmiede"
+          }
+        }
+      }
+    },
+    "Forge caps +10": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmiede-Höchststufe +10"
+          }
+        }
+      }
+    },
     "Game speed": {
       "extractionState": "manual",
       "localizations": {
@@ -1211,6 +1244,17 @@
         }
       }
     },
+    "Golem": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golem"
+          }
+        }
+      }
+    },
     "Group": {
       "extractionState": "manual",
       "localizations": {
@@ -1229,6 +1273,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Haptik"
+          }
+        }
+      }
+    },
+    "Hexer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hexer"
           }
         }
       }
@@ -1284,17 +1339,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildschirm im Kampf anlassen"
-          }
-        }
-      }
-    },
-    "Lab": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Labor"
           }
         }
       }
@@ -1431,13 +1475,13 @@
         }
       }
     },
-    "Max out any workshop upgrade": {
+    "Max out any forge upgrade": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bringe ein Werkstatt-Upgrade auf die Höchststufe"
+            "value": "Bringe ein Schmiede-Upgrade auf die Höchststufe"
           }
         }
       }
@@ -1460,17 +1504,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Missionen"
-          }
-        }
-      }
-    },
-    "Monolith": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monolith"
           }
         }
       }
@@ -1640,6 +1673,17 @@
         }
       }
     },
+    "Offline Essence rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-Essenzrate"
+          }
+        }
+      }
+    },
     "Offline patrol is full": {
       "extractionState": "manual",
       "localizations": {
@@ -1647,17 +1691,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offline-Patrouille ist voll"
-          }
-        }
-      }
-    },
-    "Offline Scrap rate": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offline-Schrottrate"
           }
         }
       }
@@ -1684,13 +1717,13 @@
         }
       }
     },
-    "Open the Workshop": {
+    "Open the Forge": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Werkstatt öffnen"
+            "value": "Schmiede öffnen"
           }
         }
       }
@@ -1706,13 +1739,13 @@
         }
       }
     },
-    "Overclock ready: 2× Scrap next run": {
+    "Overclock ready: 2× Essence next run": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Übertaktet: 2× Schrott in der nächsten Runde"
+            "value": "Übertaktet: 2× Essenz in der nächsten Runde"
           }
         }
       }
@@ -1728,24 +1761,13 @@
         }
       }
     },
-    "Permanent upgrades, paid with Scrap or gems.": {
+    "Permanent upgrades, paid with Essence or gems.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dauerhafte Upgrades, bezahlt mit Schrott oder Edelsteinen."
-          }
-        }
-      }
-    },
-    "Pikeman": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pikenier"
+            "value": "Dauerhafte Upgrades, bezahlt mit Essenz oder Edelsteinen."
           }
         }
       }
@@ -1816,13 +1838,13 @@
         }
       }
     },
-    "Raises the level cap of workshop upgrades by 10.": {
+    "Raises the level cap of forge upgrades by 10.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hebt die Höchststufe der Werkstatt-Upgrades um 10 an."
+            "value": "Hebt die Höchststufe der Schmiede-Upgrades um 10 an."
           }
         }
       }
@@ -1871,6 +1893,17 @@
         }
       }
     },
+    "Ravager": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwüster"
+          }
+        }
+      }
+    },
     "Reach wave %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -1893,13 +1926,13 @@
         }
       }
     },
-    "Ready: your next run pays 2× Scrap.": {
+    "Ready: your next run pays 2× Essence.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bereit: Deine nächste Runde bringt 2× Schrott."
+            "value": "Bereit: Deine nächste Runde bringt 2× Essenz."
           }
         }
       }
@@ -1970,13 +2003,13 @@
         }
       }
     },
-    "Research Game speed 2× in the Lab": {
+    "Research Game speed 2× in the Arcanum": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erforsche Spieltempo 2× im Labor"
+            "value": "Erforsche Spieltempo 2× im Arkanum"
           }
         }
       }
@@ -2003,24 +2036,24 @@
         }
       }
     },
-    "Research Unlock Archers in the Lab": {
+    "Research Unlock Archers in the Arcanum": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erforsche Bogenschützen freischalten im Labor"
+            "value": "Erforsche Bogenschützen freischalten im Arkanum"
           }
         }
       }
     },
-    "Research Unlock Shields in the Lab (needs wave 10)": {
+    "Research Unlock Shieldbearers in the Arcanum (needs wave 10)": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erforsche Schildträger freischalten im Labor (ab Welle 10)"
+            "value": "Erforsche Schildträger freischalten im Arkanum (ab Welle 10)"
           }
         }
       }
@@ -2113,6 +2146,17 @@
         }
       }
     },
+    "Runecaster": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runenwirker"
+          }
+        }
+      }
+    },
     "Running": {
       "extractionState": "manual",
       "localizations": {
@@ -2120,50 +2164,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Läuft"
-          }
-        }
-      }
-    },
-    "Sapper": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pionier"
-          }
-        }
-      }
-    },
-    "Scrap": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrott"
-          }
-        }
-      }
-    },
-    "Scrap (overclocked 2×)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrott (übertaktet 2×)"
-          }
-        }
-      }
-    },
-    "Scrap per run": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schrott pro Runde"
           }
         }
       }
@@ -2179,7 +2179,18 @@
         }
       }
     },
-    "Shield": {
+    "Shades": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schatten"
+          }
+        }
+      }
+    },
+    "Shieldbearer": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2190,24 +2201,13 @@
         }
       }
     },
-    "Shield block chance": {
+    "Shieldbearer block chance": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Blockchance der Schildträger"
-          }
-        }
-      }
-    },
-    "Shooter": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schütze"
           }
         }
       }
@@ -2278,13 +2278,24 @@
         }
       }
     },
-    "Spend %lld Scrap in the workshop": {
+    "Spearwarden": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib %lld Schrott in der Werkstatt aus"
+            "value": "Speerwächter"
+          }
+        }
+      }
+    },
+    "Spend %lld Essence in the forge": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib %lld Essenz in der Schmiede aus"
           }
         }
       }
@@ -2300,13 +2311,13 @@
         }
       }
     },
-    "Spend your Scrap in the Workshop to grow stronger.": {
+    "Spend your Essence in the Forge to grow stronger.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib deinen Schrott in der Werkstatt aus, um stärker zu werden."
+            "value": "Gib deine Essenz in der Schmiede aus, um stärker zu werden."
           }
         }
       }
@@ -2318,6 +2329,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        }
+      }
+    },
+    "Starfall": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sternenregen"
+          }
+        }
+      }
+    },
+    "Starfall ability": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fähigkeit Sternenregen"
           }
         }
       }
@@ -2443,17 +2476,6 @@
         }
       }
     },
-    "Swarm": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwarm"
-          }
-        }
-      }
-    },
     "Tank that holds the line": {
       "extractionState": "manual",
       "localizations": {
@@ -2465,13 +2487,13 @@
         }
       }
     },
-    "Tap the lane to drop the Barrage": {
+    "Tap the lane to call down the Starfall": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf die Bahn, um das Sperrfeuer abzuwerfen"
+            "value": "Tippe auf die Bahn, um den Sternenregen herabzurufen"
           }
         }
       }
@@ -2498,13 +2520,13 @@
         }
       }
     },
-    "The Bastion fell": {
+    "The Citadel fell": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Bastion ist gefallen"
+            "value": "Die Zitadelle ist gefallen"
           }
         }
       }
@@ -2608,17 +2630,6 @@
         }
       }
     },
-    "Turret damage": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geschützschaden"
-          }
-        }
-      }
-    },
     "Unlock Archers": {
       "extractionState": "manual",
       "localizations": {
@@ -2630,7 +2641,7 @@
         }
       }
     },
-    "Unlock Shields": {
+    "Unlock Shieldbearers": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2663,17 +2674,6 @@
         }
       }
     },
-    "Use Barrage %lld times": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setze %lld-mal Sperrfeuer ein"
-          }
-        }
-      }
-    },
     "Use Rally %lld times": {
       "extractionState": "manual",
       "localizations": {
@@ -2681,6 +2681,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Setze %lld-mal Sammelruf ein"
+          }
+        }
+      }
+    },
+    "Use Starfall %lld times": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setze %lld-mal Sternenregen ein"
           }
         }
       }
@@ -2773,24 +2784,13 @@
         }
       }
     },
-    "Workshop": {
+    "Wisp": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Werkstatt"
-          }
-        }
-      }
-    },
-    "Workshop caps +10": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Werkstatt-Höchststufe +10"
+            "value": "Irrlicht"
           }
         }
       }
@@ -2828,24 +2828,24 @@
         }
       }
     },
-    "Your army earns Scrap 1 hour longer while you're away.": {
+    "Your army earns Essence 1 hour longer while you're away.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Armee verdient 1 Stunde länger Schrott, während du weg bist."
+            "value": "Deine Armee verdient 1 Stunde länger Essenz, während du weg bist."
           }
         }
       }
     },
-    "Your army has collected all the Scrap it can carry. Come back to claim it.": {
+    "Your army has collected all the Essence it can carry. Come back to claim it.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Armee hat so viel Schrott gesammelt, wie sie tragen kann. Komm zurück und hol ihn ab."
+            "value": "Deine Armee hat so viel Essenz gesammelt, wie sie tragen kann. Komm zurück und hol sie dir."
           }
         }
       }

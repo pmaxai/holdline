@@ -162,7 +162,7 @@
     { "scrap": 300, "gems": 30 }
   ],
   "skins": [
-    { "id": "standard", "price": 0, "palette": ["#3FA7FF", "#2DD4BF", "#7DD3FC"], "outline": false, "trail": false, "bastion": 0 },
+    { "id": "standard", "price": 0, "palette": ["#5EEAD4", "#A5B4FC", "#67E8F9"], "outline": false, "trail": false, "bastion": 0 },
     { "id": "vanguard", "price": 0, "exclusive": "holdline.starterpack", "palette": ["#E2E8F0", "#60A5FA", "#FDE68A"], "outline": false, "trail": true, "bastion": 1 },
     { "id": "glacier", "price": 200, "palette": ["#BAE6FD", "#E0F2FE", "#67E8F9"], "outline": false, "trail": false, "bastion": 0 },
     { "id": "verdant", "price": 300, "palette": ["#4ADE80", "#2DD4BF", "#A3E635"], "outline": false, "trail": false, "bastion": 2 },

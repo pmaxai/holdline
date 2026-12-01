@@ -26,9 +26,11 @@ final class BattleScene: SKScene {
     private let laneNode = SKShapeNode()
     private let gridNode = SKNode()
     private let gateNode = SKSpriteNode()
+    private let runeCircle = SKSpriteNode()
+    private let motes = SKEmitterNode()
     private let bastionNode = SKSpriteNode()
-    private let turretNode = SKShapeNode(circleOfRadius: 7)
-    private let holdLine = SKSpriteNode(color: UIColor(hex: 0x2DD4BF), size: CGSize(width: 10, height: 2))
+    private let turretNode = SKSpriteNode()
+    private let holdLine = SKSpriteNode()
     private let aimOverlay = SKSpriteNode(color: UIColor(hex: 0xFACC15, alpha: 0.08), size: .zero)
     private let aimLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
     private let waveLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
@@ -61,6 +63,8 @@ final class BattleScene: SKScene {
     private var labelPool: [SKLabelNode] = []
     private var tracerPool: [SKSpriteNode] = []
     private var ringTexture: SKTexture?
+    private var dotTexture: SKTexture?
+    private var boltTexture: SKTexture?
     private var damageBudget = 10.0
     private var lastRenderTime: TimeInterval = CACurrentMediaTime()
     private var seen = Set<Int>()
@@ -68,27 +72,30 @@ final class BattleScene: SKScene {
     override init(size: CGSize) {
         super.init(size: size)
         scaleMode = .resizeFill
-        backgroundColor = UIColor(hex: 0x0A0F1C)
+        backgroundColor = UIColor(hex: 0x0D0820)
         anchorPoint = .zero
         addChild(background)
         background.zPosition = -10
         background.anchorPoint = .zero
         addChild(world)
         world.addChild(laneNode)
+        world.addChild(runeCircle)
         world.addChild(gridNode)
         world.addChild(gateNode)
+        world.addChild(motes)
         world.addChild(bastionNode)
         world.addChild(holdLine)
         laneNode.zPosition = -5
+        runeCircle.zPosition = -4.5
         gridNode.zPosition = -4
         gateNode.zPosition = -3
+        motes.zPosition = -2.5
         bastionNode.zPosition = 5
         holdLine.zPosition = -2
         holdLine.alpha = 0
         holdLine.blendMode = .add
-        turretNode.fillColor = UIColor(hex: 0xE2E8F0)
-        turretNode.strokeColor = .clear
         turretNode.zPosition = 6
+        turretNode.blendMode = .add
         bastionNode.addChild(turretNode)
         aimOverlay.zPosition = 40
         aimOverlay.isHidden = true
@@ -96,7 +103,7 @@ final class BattleScene: SKScene {
         world.addChild(aimOverlay)
         aimLabel.fontSize = 15
         aimLabel.fontColor = UIColor(hex: 0xFACC15)
-        aimLabel.text = String(localized: "Tap the lane to drop the Barrage")
+        aimLabel.text = String(localized: "Tap the lane to call down the Starfall")
         aimLabel.zPosition = 41
         aimLabel.isHidden = true
         world.addChild(aimLabel)
@@ -105,7 +112,32 @@ final class BattleScene: SKScene {
         waveLabel.alpha = 0
         waveLabel.zPosition = 50
         world.addChild(waveLabel)
-        ringTexture = SKTexture(image: ShapeArt.ring(diameter: 128, color: UIColor(hex: 0xFACC15), width: 5))
+        ringTexture = SKTexture(image: ShapeArt.ring(diameter: 128, color: UIColor(hex: 0xFDE68A), width: 4))
+        let dot = SKTexture(image: ShapeArt.softDot(diameter: 24))
+        dotTexture = dot
+        boltTexture = SKTexture(image: ShapeArt.boltImage(length: 28, thickness: 6))
+        turretNode.texture = dot
+        configureMotes(texture: dot)
+    }
+
+    /// Void motes drifting down out of the rift.
+    private func configureMotes(texture: SKTexture) {
+        motes.particleTexture = texture
+        motes.particleBirthRate = 7
+        motes.particleLifetime = 2.6
+        motes.particleLifetimeRange = 1
+        motes.emissionAngle = -.pi / 2
+        motes.emissionAngleRange = 0.5
+        motes.particleSpeed = 26
+        motes.particleSpeedRange = 14
+        motes.particleAlpha = 0.85
+        motes.particleAlphaSpeed = -0.32
+        motes.particleScale = 0.28
+        motes.particleScaleRange = 0.16
+        motes.particleScaleSpeed = -0.06
+        motes.particleColor = UIColor(hex: 0xE879F9)
+        motes.particleColorBlendFactor = 1
+        motes.particleBlendMode = .add
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -128,34 +160,59 @@ final class BattleScene: SKScene {
         let top = laneRect.maxY - 14
         unitsPerPoint = CGFloat(laneLength) / max(1, top - baseY)
 
-        background.texture = SKTexture(image: ShapeArt.gradient(
-            size: CGSize(width: 8, height: 256),
-            top: UIColor(hex: 0x1A1030), bottom: UIColor(hex: 0x070B16)
-        ))
+        background.texture = SKTexture(image: ShapeArt.sky(size: size))
         background.size = size
         background.position = .zero
 
         laneNode.path = UIBezierPath(roundedRect: laneRect, cornerRadius: 22).cgPath
-        laneNode.fillColor = UIColor(hex: 0x111A30, alpha: 0.85)
-        laneNode.strokeColor = UIColor.white.withAlphaComponent(0.06)
+        laneNode.fillColor = UIColor(hex: 0x140C2C, alpha: 0.72)
+        laneNode.strokeColor = UIColor(hex: 0xA78BFA, alpha: 0.16)
         laneNode.lineWidth = 1
 
-        gridNode.removeAllChildren()
-        for step in 1..<10 {
-            let lineY = y(for: Double(step) * laneLength / 10)
-            let line = SKSpriteNode(color: UIColor.white.withAlphaComponent(step == 5 ? 0.06 : 0.035), size: CGSize(width: laneRect.width - 28, height: 1))
-            line.position = CGPoint(x: laneRect.midX, y: lineY)
-            gridNode.addChild(line)
+        // A slowly turning summoning circle in the middle of the lane.
+        let circleSize = min(laneRect.width * 0.9, laneRect.height * 0.5)
+        runeCircle.texture = SKTexture(image: ShapeArt.runeCircle(diameter: 256, color: UIColor(hex: 0xA78BFA)))
+        runeCircle.size = CGSize(width: circleSize, height: circleSize)
+        runeCircle.position = CGPoint(x: laneRect.midX, y: y(for: laneLength * 0.45))
+        runeCircle.alpha = 0.09
+        if !reduceMotion, runeCircle.action(forKey: "turn") == nil {
+            runeCircle.run(.repeatForever(.rotate(byAngle: .pi * 2, duration: 140)), withKey: "turn")
         }
 
-        gateNode.texture = SKTexture(image: ShapeArt.gradient(
-            size: CGSize(width: 8, height: 64),
-            top: UIColor(hex: 0xF97316, alpha: 0.35), bottom: UIColor(hex: 0xF97316, alpha: 0)
-        ))
-        gateNode.size = CGSize(width: laneRect.width - 8, height: 46)
-        gateNode.position = CGPoint(x: laneRect.midX, y: laneRect.maxY - 25)
+        // Small rune marks at the lane edges instead of grid lines.
+        gridNode.removeAllChildren()
+        for step in 1..<10 {
+            let markY = y(for: Double(step) * laneLength / 10)
+            for side in [-1.0, 1.0] as [CGFloat] {
+                let mark = SKSpriteNode(color: UIColor(hex: 0xA78BFA, alpha: step == 5 ? 0.35 : 0.2), size: CGSize(width: 4, height: 4))
+                mark.zRotation = .pi / 4
+                mark.position = CGPoint(x: laneRect.midX + side * (laneRect.width / 2 - 10), y: markY)
+                gridNode.addChild(mark)
+            }
+        }
 
-        holdLine.size = CGSize(width: laneRect.width - 24, height: 2)
+        // The void rift where enemies come through.
+        let riftWidth = laneRect.width * 0.82
+        let riftHeight = 30 * unitScale
+        let riftImage = ShapeArt.riftImage(width: riftWidth, height: riftHeight)
+        gateNode.texture = SKTexture(image: riftImage)
+        gateNode.size = riftImage.size
+        gateNode.position = CGPoint(x: laneRect.midX, y: y(for: laneLength) + 4)
+        if !reduceMotion, gateNode.action(forKey: "pulse") == nil {
+            let pulse = SKAction.sequence([
+                .group([.scaleY(to: 1.12, duration: 1.4), .fadeAlpha(to: 1, duration: 1.4)]),
+                .group([.scaleY(to: 0.94, duration: 1.4), .fadeAlpha(to: 0.85, duration: 1.4)]),
+            ])
+            pulse.timingMode = .easeInEaseOut
+            gateNode.run(.repeatForever(pulse), withKey: "pulse")
+        }
+        motes.position = gateNode.position
+        motes.particlePositionRange = CGVector(dx: riftWidth * 0.7, dy: 4)
+        motes.particleBirthRate = reduceMotion ? 2 : 7
+
+        let wardColor = UIColor(hexString: skin.palette.first ?? "#5EEAD4")
+        holdLine.texture = SKTexture(image: ShapeArt.wardImage(width: laneRect.width - 24, color: wardColor))
+        holdLine.size = CGSize(width: laneRect.width - 24, height: 14)
         aimOverlay.size = laneRect.size
         aimOverlay.position = laneRect.origin
         aimLabel.position = CGPoint(x: laneRect.midX, y: laneRect.midY)
@@ -166,14 +223,23 @@ final class BattleScene: SKScene {
 
     private func rebuildBastion() {
         guard laneRect.width > 0 else { return }
-        let color = UIColor(hexString: skin.palette.first ?? "#3FA7FF")
-        let width = min(laneRect.width * 0.55, 240)
-        let height = 46 * unitScale
-        bastionNode.texture = SKTexture(image: ShapeArt.bastionImage(style: skin.bastion, width: width, height: height, color: color))
+        let color = UIColor(hexString: skin.palette.first ?? "#5EEAD4")
+        let width = min(laneRect.width * 0.6, 250)
+        let height = 58 * unitScale
+        bastionNode.texture = SKTexture(image: ShapeArt.citadelImage(style: skin.bastion, width: width, height: height, color: color))
         bastionNode.size = CGSize(width: width, height: height)
-        bastionNode.position = CGPoint(x: laneRect.midX, y: laneRect.minY + height / 2 + 2)
-        turretNode.position = CGPoint(x: 0, y: height * 0.05)
-        turretNode.fillColor = color.withAlphaComponent(0.9)
+        bastionNode.position = CGPoint(x: laneRect.midX, y: laneRect.minY + height / 2 - 2)
+        // The crystal's spark that fires at enemies, at the top of the tallest crystal.
+        turretNode.size = CGSize(width: 14 * unitScale, height: 14 * unitScale)
+        turretNode.color = color
+        turretNode.colorBlendFactor = 0.5
+        turretNode.position = CGPoint(x: 0, y: height * 0.42)
+        if !reduceMotion, turretNode.action(forKey: "glow") == nil {
+            turretNode.run(.repeatForever(.sequence([.fadeAlpha(to: 0.55, duration: 0.9), .fadeAlpha(to: 1, duration: 0.9)])), withKey: "glow")
+        }
+        if holdLine.texture != nil, laneRect.width > 24 {
+            holdLine.texture = SKTexture(image: ShapeArt.wardImage(width: laneRect.width - 24, color: color))
+        }
     }
 
     func y(for position: Double) -> CGFloat {
@@ -201,9 +267,9 @@ final class BattleScene: SKScene {
 
     private func color(for type: UnitType) -> UIColor {
         switch type {
-        case .enemy(let kind): return ShapeArt.enemyColors[kind] ?? .orange
+        case .enemy(let kind): return ShapeArt.enemyColors[kind] ?? .magenta
         case .troop:
-            return ShapeArt.look(for: type, skin: skin, scale: 1).fill
+            return ShapeArt.look(for: type, skin: skin, scale: 1).color
         }
     }
 
@@ -263,8 +329,9 @@ final class BattleScene: SKScene {
             }
         }
         if front > 0 {
-            holdLine.position = CGPoint(x: laneRect.midX, y: y(for: front) + 12 * unitScale)
-            holdLine.alpha = 0.35
+            holdLine.position = CGPoint(x: laneRect.midX, y: y(for: front) + 14 * unitScale)
+            let shimmer = reduceMotion ? 0 : 0.12 * sin(CACurrentMediaTime() * 2.4)
+            holdLine.alpha = 0.62 + shimmer
         } else {
             holdLine.alpha = 0
         }
@@ -281,7 +348,7 @@ final class BattleScene: SKScene {
             let bar = SKSpriteNode(color: UIColor.black.withAlphaComponent(0.55), size: CGSize(width: width, height: 3))
             bar.position = CGPoint(x: 0, y: body.size.height / 2 + 4)
             bar.zPosition = 1
-            let fill = SKSpriteNode(color: unit.side == .enemy ? UIColor(hex: 0xF87171) : UIColor(hex: 0x4ADE80), size: CGSize(width: width, height: 3))
+            let fill = SKSpriteNode(color: unit.side == .enemy ? UIColor(hex: 0xF472B6) : UIColor(hex: 0x5EEAD4), size: CGSize(width: width, height: 3))
             fill.anchorPoint = CGPoint(x: 0, y: 0.5)
             fill.position = CGPoint(x: -width / 2, y: 0)
             bar.addChild(fill)
@@ -318,12 +385,12 @@ final class BattleScene: SKScene {
             guard ranged, let a = sprites[from]?.body.position, let b = sprites[to]?.body.position else { return }
             let isEnemy: Bool
             if case .enemy? = sprites[from]?.type { isEnemy = true } else { isEnemy = false }
-            tracer(from: a, to: b, color: isEnemy ? UIColor(hex: 0xFDBA74) : UIColor(hex: 0x7DD3FC))
+            tracer(from: a, to: b, color: isEnemy ? UIColor(hex: 0xF0ABFC) : UIColor(hex: 0x99F6E4))
             if case .enemy(.monolith)? = sprites[from]?.type { shake(strength: 5) }
         case .turretShot(let target):
             guard let b = sprites[target]?.body.position else { return }
             let a = CGPoint(x: bastionNode.position.x + turretNode.position.x, y: bastionNode.position.y + turretNode.position.y)
-            tracer(from: a, to: b, color: UIColor(hex: 0xE2E8F0))
+            tracer(from: a, to: b, color: UIColor(hex: 0xE0F2FE))
         case .damaged(let id, let amount, let crit):
             guard showDamageNumbers, let sprite = sprites[id], case .enemy = sprite.type else { return }
             if crit || damageBudget >= 1 {
@@ -339,7 +406,9 @@ final class BattleScene: SKScene {
                 ]), withKey: "hit")
             }
         case .barrageHit(let pos, let radius):
-            ring(at: CGPoint(x: laneRect.midX, y: y(for: pos)), radius: CGFloat(radius) / unitsPerPoint)
+            let point = CGPoint(x: laneRect.midX, y: y(for: pos))
+            starfall(at: point, radius: CGFloat(radius) / unitsPerPoint)
+            ring(at: point, radius: CGFloat(radius) / unitsPerPoint)
             shake(strength: 4)
         case .waveStarted(let wave, let boss):
             showWaveBanner(wave, boss: boss)
@@ -362,9 +431,13 @@ final class BattleScene: SKScene {
 
     private func burst(at point: CGPoint, color: UIColor, count: Int) {
         let total = reduceMotion ? max(3, count / 2) : count
+        let size = 9 * unitScale
         for i in 0..<total {
-            let node = particlePool.popLast() ?? SKSpriteNode(color: .white, size: CGSize(width: 4, height: 4))
+            let node = particlePool.popLast() ?? SKSpriteNode(texture: dotTexture)
+            node.texture = dotTexture
+            node.size = CGSize(width: size, height: size)
             node.color = color
+            node.colorBlendFactor = 1
             node.alpha = 1
             node.setScale(1)
             node.position = point
@@ -372,11 +445,11 @@ final class BattleScene: SKScene {
             node.blendMode = .add
             world.addChild(node)
             let angle = CGFloat(i) / CGFloat(total) * 2 * .pi + CGFloat.random(in: -0.3...0.3)
-            let distance = CGFloat.random(in: 14...30) * unitScale
-            let move = SKAction.moveBy(x: cos(angle) * distance, y: sin(angle) * distance, duration: 0.35)
+            let distance = CGFloat.random(in: 12...28) * unitScale
+            let move = SKAction.moveBy(x: cos(angle) * distance, y: sin(angle) * distance, duration: 0.4)
             move.timingMode = .easeOut
             node.run(.sequence([
-                .group([move, .fadeOut(withDuration: 0.35), .scale(to: 0.3, duration: 0.35)]),
+                .group([move, .fadeOut(withDuration: 0.4), .scale(to: 0.2, duration: 0.4)]),
                 .run { [weak self, weak node] in
                     guard let node else { return }
                     node.removeFromParent()
@@ -386,26 +459,60 @@ final class BattleScene: SKScene {
         }
     }
 
+    /// A magic bolt flying from `a` to `b`.
     private func tracer(from a: CGPoint, to b: CGPoint, color: UIColor) {
-        let node = tracerPool.popLast() ?? SKSpriteNode(color: .white, size: CGSize(width: 1, height: 1.5))
+        let node = tracerPool.popLast() ?? SKSpriteNode(texture: boltTexture)
+        node.texture = boltTexture
         let dx = b.x - a.x
         let dy = b.y - a.y
+        let length = min(28 * unitScale, max(10, hypot(dx, dy) * 0.5))
+        node.size = CGSize(width: length, height: 5 * unitScale)
         node.color = color
-        node.size = CGSize(width: max(1, hypot(dx, dy)), height: 1.5)
-        node.position = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+        node.colorBlendFactor = 1
+        node.position = a
         node.zRotation = atan2(dy, dx)
-        node.alpha = 0.85
+        node.alpha = 0.95
         node.zPosition = 15
         node.blendMode = .add
         world.addChild(node)
+        let travel = SKAction.move(to: b, duration: 0.12)
         node.run(.sequence([
-            .fadeOut(withDuration: 0.12),
+            travel,
+            .fadeOut(withDuration: 0.06),
             .run { [weak self, weak node] in
                 guard let node else { return }
                 node.removeFromParent()
                 self?.tracerPool.append(node)
             },
         ]))
+    }
+
+    /// Stars streaking down onto the Starfall's target.
+    private func starfall(at point: CGPoint, radius: CGFloat) {
+        let count = reduceMotion ? 3 : 7
+        for _ in 0..<count {
+            let target = CGPoint(x: point.x + CGFloat.random(in: -radius...radius) * 0.7, y: point.y + CGFloat.random(in: -radius...radius) * 0.4)
+            let start = CGPoint(x: target.x + CGFloat.random(in: -20...20), y: target.y + 140 * unitScale)
+            let node = SKSpriteNode(texture: boltTexture)
+            node.size = CGSize(width: 34 * unitScale, height: 6 * unitScale)
+            node.color = UIColor(hex: 0xFDE68A)
+            node.colorBlendFactor = 1
+            node.blendMode = .add
+            node.zPosition = 26
+            node.position = start
+            node.zRotation = atan2(target.y - start.y, target.x - start.x)
+            node.alpha = 0
+            world.addChild(node)
+            let fall = SKAction.move(to: target, duration: 0.22)
+            fall.timingMode = .easeIn
+            node.run(.sequence([
+                .wait(forDuration: Double.random(in: 0...0.12)),
+                .fadeIn(withDuration: 0.02),
+                fall,
+                .fadeOut(withDuration: 0.08),
+                .removeFromParent(),
+            ]))
+        }
     }
 
     private func floatingNumber(_ amount: Double, at point: CGPoint, crit: Bool) {
@@ -459,7 +566,7 @@ final class BattleScene: SKScene {
     private func showWaveBanner(_ wave: Int, boss: Bool) {
         waveLabel.removeAllActions()
         waveLabel.text = boss ? String(localized: "Boss wave \(wave)") : String(localized: "Wave \(wave)")
-        waveLabel.fontColor = boss ? UIColor(hex: 0xF87171) : .white
+        waveLabel.fontColor = boss ? UIColor(hex: 0xF472B6) : UIColor(hex: 0xE0E7FF)
         waveLabel.alpha = 0
         waveLabel.setScale(0.9)
         waveLabel.run(.sequence([

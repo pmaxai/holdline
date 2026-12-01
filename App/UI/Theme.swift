@@ -3,20 +3,20 @@ import UIKit
 import HoldlineCore
 
 enum Theme {
-    static let background = Color(hex: 0x0A0F1C)
-    static let panel = Color(hex: 0x131A2C)
-    static let panelRaised = Color(hex: 0x1B2440)
+    static let background = Color(hex: 0x0B0718)
+    static let panel = Color(hex: 0x161029)
+    static let panelRaised = Color(hex: 0x221A3D)
     static let stroke = Color.white.opacity(0.08)
     static let text = Color.white
     static let secondaryText = Color.white.opacity(0.62)
     static let tertiaryText = Color.white.opacity(0.4)
 
-    static let player = Color(hex: 0x3FA7FF)
+    static let player = Color(hex: 0x5EEAD4)
     static let teal = Color(hex: 0x2DD4BF)
-    static let enemy = Color(hex: 0xF97316)
+    static let enemy = Color(hex: 0xE879F9)
     static let danger = Color(hex: 0xEF4444)
     static let coins = Color(hex: 0xFACC15)
-    static let scrap = Color(hex: 0xCBD5E1)
+    static let scrap = Color(hex: 0x67E8F9)
     static let gems = Color(hex: 0xA78BFA)
     static let success = Color(hex: 0x4ADE80)
 
@@ -60,7 +60,7 @@ enum Currency {
     var symbol: String {
         switch self {
         case .coins: return "circle.circle.fill"
-        case .scrap: return "gearshape.2.fill"
+        case .scrap: return "drop.fill"
         case .gems: return "diamond.fill"
         }
     }

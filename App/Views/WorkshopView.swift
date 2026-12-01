@@ -9,13 +9,13 @@ struct WorkshopView: View {
     var body: some View {
         let meta = model.meta
         VStack(spacing: 0) {
-            ScreenHeader(title: "Workshop") {
+            ScreenHeader(title: "Forge") {
                 HStack(spacing: 8) {
                     BalancePill(currency: .gems, amount: Double(meta.save.gems))
                     BalancePill(currency: .scrap, amount: meta.save.scrap)
                 }
             }
-            Text("Permanent upgrades, paid with Scrap or gems.")
+            Text("Permanent upgrades, paid with Essence or gems.")
                 .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundStyle(Theme.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,7 +41,7 @@ struct WorkshopView: View {
             .padding(.bottom, 8)
 
             if model.tutorial == .openWorkshop {
-                HintBubble(text: "Buy Troop damage. Workshop upgrades last forever.", systemImage: "arrow.down")
+                HintBubble(text: "Buy Troop damage. Forge upgrades last forever.", systemImage: "arrow.down")
                     .padding(.horizontal, 16)
                     .padding(.bottom, 6)
             }

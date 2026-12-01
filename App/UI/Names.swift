@@ -7,11 +7,11 @@ import HoldlineCore
 extension TroopKind {
     var name: LocalizedStringResource {
         switch self {
-        case .pikeman: return "Pikeman"
+        case .pikeman: return "Spearwarden"
         case .archer: return "Archer"
-        case .shield: return "Shield"
+        case .shield: return "Shieldbearer"
         case .lancer: return "Lancer"
-        case .sapper: return "Sapper"
+        case .sapper: return "Runecaster"
         }
     }
 
@@ -28,8 +28,8 @@ extension TroopKind {
     var unlockHint: LocalizedStringResource {
         switch self {
         case .pikeman: return "Available from the start"
-        case .archer: return "Research Unlock Archers in the Lab"
-        case .shield: return "Research Unlock Shields in the Lab (needs wave 10)"
+        case .archer: return "Research Unlock Archers in the Arcanum"
+        case .shield: return "Research Unlock Shieldbearers in the Arcanum (needs wave 10)"
         case .lancer: return "Coming in a later update"
         case .sapper: return "Coming in a later update"
         }
@@ -39,12 +39,12 @@ extension TroopKind {
 extension EnemyKind {
     var name: LocalizedStringResource {
         switch self {
-        case .drone: return "Drone"
-        case .brute: return "Brute"
-        case .shooter: return "Shooter"
-        case .monolith: return "Monolith"
-        case .swarm: return "Swarm"
-        case .breaker: return "Breaker"
+        case .drone: return "Wisp"
+        case .brute: return "Golem"
+        case .shooter: return "Hexer"
+        case .monolith: return "Colossus"
+        case .swarm: return "Shades"
+        case .breaker: return "Ravager"
         }
     }
 }
@@ -53,7 +53,7 @@ extension AbilityKind {
     var name: LocalizedStringResource {
         switch self {
         case .rally: return "Rally"
-        case .barrage: return "Barrage"
+        case .barrage: return "Starfall"
         case .holdFast: return "Hold Fast"
         }
     }
@@ -61,7 +61,7 @@ extension AbilityKind {
     var symbol: String {
         switch self {
         case .rally: return "flag.fill"
-        case .barrage: return "burst.fill"
+        case .barrage: return "sparkles"
         case .holdFast: return "shield.lefthalf.filled"
         }
     }
@@ -74,9 +74,9 @@ extension InRunUpgradeKind {
         case .troopHP: return "Troop HP"
         case .spawnSpeed: return "Spawn speed"
         case .fieldCap: return "Field cap"
-        case .bastionHP: return "Bastion HP"
+        case .bastionHP: return "Citadel HP"
         case .bastionRegen: return "Regeneration"
-        case .turretDamage: return "Turret damage"
+        case .turretDamage: return "Crystal damage"
         case .coinBonus: return "Coin bonus"
         }
     }
@@ -89,7 +89,7 @@ extension InRunUpgradeKind {
         case .fieldCap: return "person.3.fill"
         case .bastionHP: return "building.columns.fill"
         case .bastionRegen: return "cross.case.fill"
-        case .turretDamage: return "scope"
+        case .turretDamage: return "sparkle"
         case .coinBonus: return "circle.circle.fill"
         }
     }
@@ -110,16 +110,16 @@ extension WorkshopKind {
         case .attackSpeed: return "Troop attack speed"
         case .archerRange: return "Archer range"
         case .critChance: return "Critical chance"
-        case .turretDamage: return "Turret damage"
+        case .turretDamage: return "Crystal damage"
         case .troopHP: return "Troop HP"
-        case .bastionHP: return "Bastion HP"
-        case .bastionRegen: return "Bastion regeneration"
-        case .shieldBlock: return "Shield block chance"
+        case .bastionHP: return "Citadel HP"
+        case .bastionRegen: return "Citadel regeneration"
+        case .shieldBlock: return "Shieldbearer block chance"
         case .fieldCap: return "Field cap"
         case .coinsPerKill: return "Coins per kill"
-        case .scrapPerRun: return "Scrap per run"
+        case .scrapPerRun: return "Essence per run"
         case .startingCoins: return "Starting coins"
-        case .offlineRate: return "Offline Scrap rate"
+        case .offlineRate: return "Offline Essence rate"
         case .bossBounty: return "Boss bounty"
         }
     }
@@ -130,14 +130,14 @@ extension WorkshopKind {
         case .attackSpeed: return "speedometer"
         case .archerRange: return "scope"
         case .critChance: return "sparkles"
-        case .turretDamage: return "dot.scope"
+        case .turretDamage: return "sparkle"
         case .troopHP: return "heart.fill"
         case .bastionHP: return "building.columns.fill"
         case .bastionRegen: return "cross.case.fill"
         case .shieldBlock: return "shield.fill"
         case .fieldCap: return "person.3.fill"
         case .coinsPerKill: return "circle.circle.fill"
-        case .scrapPerRun: return "gearshape.2.fill"
+        case .scrapPerRun: return "drop.fill"
         case .startingCoins: return "banknote.fill"
         case .offlineRate: return "moon.zzz.fill"
         case .bossBounty: return "crown.fill"
@@ -172,12 +172,12 @@ extension ResearchKind {
         switch self {
         case .unlockArchers: return "Unlock Archers"
         case .rally: return "Rally ability"
-        case .unlockShields: return "Unlock Shields"
-        case .barrage: return "Barrage ability"
+        case .unlockShields: return "Unlock Shieldbearers"
+        case .barrage: return "Starfall ability"
         case .gameSpeed2x: return "Game speed 2×"
         case .autoCast: return "Auto-cast abilities"
         case .offlinePatrol: return "Longer offline patrol"
-        case .workshopCaps: return "Workshop caps +10"
+        case .workshopCaps: return "Forge caps +10"
         }
     }
 
@@ -189,17 +189,17 @@ extension ResearchKind {
         case .barrage: return "100 damage where you tap. Scales with troop damage."
         case .gameSpeed2x: return "Play battles at double speed."
         case .autoCast: return "Abilities fire on their own while you idle."
-        case .offlinePatrol: return "Your army earns Scrap 1 hour longer while you're away."
-        case .workshopCaps: return "Raises the level cap of workshop upgrades by 10."
+        case .offlinePatrol: return "Your army earns Essence 1 hour longer while you're away."
+        case .workshopCaps: return "Raises the level cap of forge upgrades by 10."
         }
     }
 
     var symbol: String {
         switch self {
-        case .unlockArchers: return "circle.fill"
+        case .unlockArchers: return "figure.archery"
         case .rally: return "flag.fill"
-        case .unlockShields: return "square.fill"
-        case .barrage: return "burst.fill"
+        case .unlockShields: return "shield.fill"
+        case .barrage: return "sparkles"
         case .gameSpeed2x: return "forward.fill"
         case .autoCast: return "wand.and.stars"
         case .offlinePatrol: return "moon.stars.fill"
@@ -217,17 +217,17 @@ extension MissionType {
         case .buyInRunUpgrades: return String(localized: "Buy \(n) in-run upgrades")
         case .earnCoins: return String(localized: "Earn \(n) coins")
         case .spawnTroops: return String(localized: "Field \(n) troops")
-        case .collectOffline: return String(localized: "Collect offline Scrap")
+        case .collectOffline: return String(localized: "Collect offline Essence")
         case .startResearch: return String(localized: "Start a research project")
         case .reachWave: return String(localized: "Reach wave \(n)")
         case .useRally: return String(localized: "Use Rally \(n) times")
-        case .useBarrage: return String(localized: "Use Barrage \(n) times")
-        case .spendScrap: return String(localized: "Spend \(n) Scrap in the workshop")
-        case .buyWorkshopLevels: return String(localized: "Buy \(n) workshop levels")
+        case .useBarrage: return String(localized: "Use Starfall \(n) times")
+        case .spendScrap: return String(localized: "Spend \(n) Essence in the forge")
+        case .buyWorkshopLevels: return String(localized: "Buy \(n) forge levels")
         case .battleMinutes: return String(localized: "Battle for \(n) minutes")
         case .defeatBosses: return String(localized: "Defeat \(n) bosses")
         case .useAbilities: return String(localized: "Use abilities \(n) times")
-        case .earnScrap: return String(localized: "Earn \(n) Scrap from runs")
+        case .earnScrap: return String(localized: "Earn \(n) Essence from runs")
         }
     }
 }

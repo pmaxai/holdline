@@ -128,12 +128,12 @@
       "internalID": "6739100007",
       "localizations": [
         {
-          "description": "600 gems, 2,000 Scrap and the Vanguard skin",
+          "description": "600 gems, 2,000 Essence and the Vanguard skin",
           "displayName": "Starter Pack",
           "locale": "en_US"
         },
         {
-          "description": "600 Edelsteine, 2.000 Schrott und der Wächter-Skin",
+          "description": "600 Edelsteine, 2.000 Essenz und der Wächter-Skin",
           "displayName": "Starterpaket",
           "locale": "de"
         }
@@ -148,12 +148,12 @@
       "internalID": "6739100008",
       "localizations": [
         {
-          "description": "Second research slot, double offline Scrap, 3× game speed",
+          "description": "Second research slot, double offline Essence, 3× game speed",
           "displayName": "Commander's Charter",
           "locale": "en_US"
         },
         {
-          "description": "Zweiter Forschungsplatz, doppelter Offline-Schrott, 3× Spieltempo",
+          "description": "Zweiter Forschungsplatz, doppelte Offline-Essenz, 3× Spieltempo",
           "displayName": "Kommandantenbrief",
           "locale": "de"
         }
