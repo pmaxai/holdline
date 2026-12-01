@@ -146,4 +146,6 @@ public struct SimUnit: Sendable {
     var splashRadius: Double
     var coins: Double
     var ignoresTroops: Bool
+    /// The unit this one is attacking right now (−1 when none), for drawing.
+    public internal(set) var targetID: Int = -1
 }

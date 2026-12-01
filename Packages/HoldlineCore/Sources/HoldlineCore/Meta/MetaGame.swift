@@ -184,10 +184,27 @@ public struct MetaGame: Sendable {
         return max(1, Int((scrap / scrapPerTypicalRun * gemsPerRun - 1e-9).rounded(.up)))
     }
 
+    /// The most gems the level after `level` can cost: it climbs with the
+    /// square of the level and reaches the cap (30,000 by default) at the
+    /// item's last level. Levels past it (from research) stay at the cap.
+    public func workshopLevelGemCeiling(_ kind: WorkshopKind, level: Int) -> Double {
+        let cap = Double(balance.gemPrices.workshopLevelGemCap ?? 30_000)
+        let last = Double(max(1, balance.workshopDef(kind).maxLevel))
+        let share = min(1, Double(level + 1) / last)
+        return max(1, cap * share * share)
+    }
+
+    /// Gems for the level after `level`: the Scrap price in gems, never above
+    /// the level's ceiling. Not rounded; purchases round their total up.
+    func workshopLevelGems(_ kind: WorkshopKind, level: Int) -> Double {
+        let scrap = Formulas.workshopCost(balance.workshopDef(kind), level: level)
+        let gemsPerRun = balance.gemPrices.workshopGemsPerRun ?? 10
+        return min(workshopLevelGemCeiling(kind, level: level), scrap / scrapPerTypicalRun * gemsPerRun)
+    }
+
     /// Levels and gem price for buying `kind` with gems instead of Scrap.
     /// `.max` buys as many levels as the player's gems cover.
     public func workshopGemPurchase(_ kind: WorkshopKind, amount: BuyAmount) -> (levels: Int, gems: Int) {
-        let def = balance.workshopDef(kind)
         var level = workshopLevel(kind)
         let maxLevel = workshopMaxLevel(kind)
         let limit: Int
@@ -197,13 +214,13 @@ public struct MetaGame: Sendable {
         case .max: limit = Int.max
         }
         var levels = 0
-        var scrap = 0.0
+        var exact = 0.0
         var gems = 0
         while levels < limit, level < maxLevel {
-            let nextScrap = scrap + Formulas.workshopCost(def, level: level)
-            let nextGems = gemsForScrap(nextScrap)
+            let nextExact = exact + workshopLevelGems(kind, level: level)
+            let nextGems = max(1, Int((nextExact - 1e-9).rounded(.up)))
             if amount == .max, nextGems > save.gems { break }
-            scrap = nextScrap
+            exact = nextExact
             gems = nextGems
             level += 1
             levels += 1

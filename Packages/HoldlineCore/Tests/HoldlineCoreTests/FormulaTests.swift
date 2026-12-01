@@ -27,10 +27,11 @@ final class FormulaTests: XCTestCase {
 
     func testWorkshopCostCurve() {
         let damage = balance.workshopDef(.troopDamage)
-        XCTAssertEqual(Formulas.workshopCost(damage, level: 0), 20)
-        XCTAssertEqual(Formulas.workshopCost(damage, level: 1), 23)
+        XCTAssertEqual(Formulas.workshopCost(damage, level: 0), damage.baseCost)
+        XCTAssertEqual(Formulas.workshopCost(damage, level: 1), (damage.baseCost * damage.growth).rounded(.down))
         let cap = balance.workshopDef(.fieldCap)
-        XCTAssertEqual(Formulas.workshopCost(cap, level: 2), (200 * 1.6 * 1.6).rounded(.down))
+        XCTAssertEqual(cap.maxLevel, 25)
+        XCTAssertEqual(Formulas.workshopCost(cap, level: 2), (cap.baseCost * cap.growth * cap.growth).rounded(.down))
     }
 
     func testBossesUseTheirOwnGrowthWhenSet() {

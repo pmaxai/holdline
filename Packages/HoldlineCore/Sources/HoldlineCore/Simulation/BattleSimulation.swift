@@ -29,6 +29,9 @@ public final class BattleSimulation {
     public private(set) var wave: Int
     public private(set) var units: [SimUnit] = []
     public private(set) var bastionHP: Double = 0
+    /// True while an enemy stands inside the Citadel's ward: troops there
+    /// fight harder and the barracks send reinforcements faster.
+    public private(set) var wardActive = false
     public private(set) var bastionMaxHP: Double = 0
     public private(set) var coins: Double
     public private(set) var stats = RunStats()
@@ -111,7 +114,7 @@ public final class BattleSimulation {
     public var spawnSpeedMultiplier: Double { 1 + effect(.spawnSpeed) }
 
     public var fieldCap: Int {
-        balance.lane.fieldCap + workshop.fieldCap + Int(effect(.fieldCap))
+        balance.lane.fieldCap + workshop.fieldCap
     }
 
     public var bastionRegen: Double {
@@ -435,8 +438,12 @@ public final class BattleSimulation {
     private func runBarracks() {
         let cap = fieldCap
         let speedUp = spawnSpeedMultiplier
+        let edge = balance.bastion.wardEdge
+        wardActive = balance.bastion.wardRange > 0
+            && enemyOrder.contains { units[$0].alive && units[$0].pos <= edge }
+        let rush = wardActive ? 1 + balance.bastion.wardSpawnSpeed : 1
         for kind in troopKinds {
-            var timer = (spawnTimers[kind] ?? 0) - dt
+            var timer = (spawnTimers[kind] ?? 0) - dt * rush
             if timer <= 0 {
                 if aliveTroops < cap {
                     spawnTroop(kind)
@@ -534,6 +541,41 @@ public final class BattleSimulation {
         return range > 60 ? hold - balance.lane.rangedHoldOffset : hold
     }
 
+    /// How far apart two units are sideways, in lane units, when a troop
+    /// picks the closest enemy in range.
+    private static let lateralSpan = 120.0
+
+    /// The enemy a troop attacks: the closest one in range, counting the
+    /// sideways offset too, so troops spread their fire instead of all
+    /// hitting the frontmost enemy. Nil when no enemy is in range.
+    private func targetInRange(for index: Int, from front: Int) -> Int? {
+        let pos = units[index].pos
+        let range = units[index].range
+        let lateral = units[index].lateral
+        var best: Int?
+        var bestScore = Double.infinity
+        var k = front
+        while k < enemyOrder.count {
+            let candidate = enemyOrder[k]
+            k += 1
+            guard units[candidate].alive else { continue }
+            let distance = units[candidate].pos - pos
+            if distance > range { break }
+            guard distance >= -range else { continue }
+            let score = abs(distance) + abs(units[candidate].lateral - lateral) * Self.lateralSpan
+            if score < bestScore {
+                bestScore = score
+                best = candidate
+            }
+        }
+        return best
+    }
+
+    /// True when a troop stands inside the Citadel's ward.
+    private func inWard(_ index: Int) -> Bool {
+        balance.bastion.wardRange > 0 && units[index].pos <= balance.bastion.wardEdge
+    }
+
     private func troopsAct() {
         let speedFactor = attackSpeedMultiplier
         var front = 0
@@ -545,17 +587,20 @@ public final class BattleSimulation {
 
             guard front < enemyOrder.count else {
                 units[index].attacking = false
+                units[index].targetID = -1
                 if units[index].pos < hold {
                     units[index].pos = min(hold, units[index].pos + units[index].speed * dt)
                 }
                 continue
             }
 
-            let target = enemyOrder[front]
+            let inRange = targetInRange(for: index, from: front)
+            let target = inRange ?? enemyOrder[front]
             let distance = units[target].pos - units[index].pos
             let range = units[index].range
-            if abs(distance) <= range {
+            if inRange != nil {
                 units[index].attacking = true
+                units[index].targetID = units[target].id
                 if units[index].cooldown <= 0 {
                     troopAttack(index, target: target)
                     units[index].cooldown += units[index].attackInterval / speedFactor
@@ -563,6 +608,7 @@ public final class BattleSimulation {
                 }
             } else {
                 units[index].attacking = false
+                units[index].targetID = -1
                 let step = min(units[index].speed * dt, abs(distance) - range * 0.9)
                 if distance > 0 {
                     // Walk up to the hold line at most; a troop already past it stays put.
@@ -577,6 +623,7 @@ public final class BattleSimulation {
 
     private func troopAttack(_ index: Int, target: Int) {
         var damage = units[index].damage * troopDamageMultiplier
+        if inWard(index) { damage *= 1 + balance.bastion.wardDamageBonus }
         var crit = false
         if rng.chance(workshop.critChance) {
             damage *= 2
@@ -687,7 +734,8 @@ public final class BattleSimulation {
             if emitsDetailedEvents { events.append(.blocked(id: units[index].id)) }
             return
         }
-        units[index].hp -= amount
+        let taken = inWard(index) ? amount * (1 - balance.bastion.wardDamageReduction) : amount
+        units[index].hp -= taken
         units[index].lastHitTick = tick
         if units[index].hp <= 0 {
             units[index].alive = false
@@ -700,7 +748,7 @@ public final class BattleSimulation {
     }
 
     private func damageBastion(_ amount: Double) {
-        var damage = amount
+        var damage = amount * balance.bastion.damageTaken
         if isActive(.holdFast) { damage *= 1 - balance.abilityDef(.holdFast).magnitude }
         bastionHP -= damage
         events.append(.bastionHit(amount: damage))
@@ -715,13 +763,21 @@ public final class BattleSimulation {
         guard state == .running else { return }
         if turretCooldown > 0 { turretCooldown -= dt }
         guard turretCooldown <= 0 else { return }
-        guard let target = enemyOrder.first(where: { units[$0].alive }),
-              units[target].pos <= balance.bastion.turretRange else { return }
+        // The nearest enemies in range, up to the crystal's target count.
+        var targets: [Int] = []
+        for index in enemyOrder where units[index].alive {
+            if units[index].pos > balance.bastion.turretRange { break }
+            targets.append(index)
+            if targets.count == balance.bastion.turretTargets { break }
+        }
+        guard !targets.isEmpty else { return }
         turretCooldown += balance.bastion.turretInterval
         if turretCooldown < 0 { turretCooldown = 0 }
-        if emitsDetailedEvents { events.append(.turretShot(target: units[target].id)) }
         let killsBefore = stats.kills
-        damageEnemy(target, amount: turretDamage, crit: false)
-        if stats.kills > killsBefore { stats.turretKills += 1 }
+        for target in targets {
+            if emitsDetailedEvents { events.append(.turretShot(target: units[target].id)) }
+            damageEnemy(target, amount: turretDamage, crit: false)
+        }
+        if stats.kills > killsBefore { stats.turretKills += stats.kills - killsBefore }
     }
 }

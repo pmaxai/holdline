@@ -31,6 +31,7 @@ final class BattleScene: SKScene {
     private let bastionNode = SKSpriteNode()
     private let turretNode = SKSpriteNode()
     private let holdLine = SKSpriteNode()
+    private let wardZone = SKSpriteNode()
     private let aimOverlay = SKSpriteNode(color: UIColor(hex: 0xFACC15, alpha: 0.08), size: .zero)
     private let aimLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
     private let waveLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
@@ -41,6 +42,9 @@ final class BattleScene: SKScene {
     private var unitScale: CGFloat = 1
     private var laneLength: Double = 1000
     private var bastionFront: Double = 30
+    private var wardEdge: Double = 0
+    /// Most a troop leans towards its target (60°).
+    private let maxTilt: CGFloat = .pi / 3
 
     private final class UnitSprite {
         let id: Int
@@ -85,6 +89,10 @@ final class BattleScene: SKScene {
         world.addChild(motes)
         world.addChild(bastionNode)
         world.addChild(holdLine)
+        world.addChild(wardZone)
+        wardZone.zPosition = -1.5
+        wardZone.alpha = 0
+        wardZone.blendMode = .add
         laneNode.zPosition = -5
         runeCircle.zPosition = -4.5
         gridNode.zPosition = -4
@@ -221,6 +229,20 @@ final class BattleScene: SKScene {
         for (_, sprite) in sprites { sprite.body.setScale(1) }
     }
 
+    private func layoutWard(color: UIColor) {
+        guard wardEdge > bastionFront, laneRect.width > 24 else {
+            wardZone.isHidden = true
+            return
+        }
+        let bottom = y(for: bastionFront)
+        let top = y(for: wardEdge)
+        let size = CGSize(width: laneRect.width - 12, height: top - bottom)
+        wardZone.texture = SKTexture(image: ShapeArt.wardZoneImage(width: size.width, height: size.height, color: color))
+        wardZone.size = size
+        wardZone.position = CGPoint(x: laneRect.midX, y: (top + bottom) / 2)
+        wardZone.isHidden = false
+    }
+
     private func rebuildBastion() {
         guard laneRect.width > 0 else { return }
         let color = UIColor(hexString: skin.palette.first ?? "#5EEAD4")
@@ -239,6 +261,7 @@ final class BattleScene: SKScene {
         }
         if holdLine.texture != nil, laneRect.width > 24 {
             holdLine.texture = SKTexture(image: ShapeArt.wardImage(width: laneRect.width - 24, color: color))
+            layoutWard(color: color)
         }
     }
 
@@ -278,6 +301,7 @@ final class BattleScene: SKScene {
     func reset(for simulation: BattleSimulation) {
         laneLength = simulation.balance.lane.length
         bastionFront = simulation.balance.bastion.frontPosition
+        wardEdge = simulation.balance.bastion.wardRange > 0 ? simulation.balance.bastion.wardEdge : 0
         for (_, sprite) in sprites {
             sprite.body.removeFromParent()
         }
@@ -320,8 +344,14 @@ final class BattleScene: SKScene {
             if let trail = sprite.trail {
                 trail.alpha = unit.attacking ? 0 : 0.45
             }
-            if unit.side == .player, unit.pos > front { front = unit.pos }
+            if unit.side == .player {
+                if unit.pos > front { front = unit.pos }
+                tilt(sprite, towards: unit.attacking ? unit.targetID : -1, from: target)
+            }
         }
+        // The ward lights up while enemies are inside it.
+        let wardTarget: CGFloat = simulation.wardActive ? 0.85 + (reduceMotion ? 0 : 0.15 * sin(CACurrentMediaTime() * 3)) : 0
+        wardZone.alpha += (wardTarget - wardZone.alpha) * 0.12
         if sprites.count != seen.count {
             for (id, sprite) in sprites where !seen.contains(id) {
                 sprite.body.removeFromParent()
@@ -335,6 +365,24 @@ final class BattleScene: SKScene {
         } else {
             holdLine.alpha = 0
         }
+    }
+
+    /// Leans a troop towards the enemy it attacks (up to 60°) and back
+    /// upright when it walks; the health bar stays level.
+    private func tilt(_ sprite: UnitSprite, towards targetID: Int, from point: CGPoint) {
+        var goal: CGFloat = 0
+        if targetID >= 0, let target = sprites[targetID]?.body.position {
+            let dx = target.x - point.x
+            let dy = target.y - point.y
+            if dx * dx + dy * dy > 1 {
+                goal = max(-maxTilt, min(maxTilt, -atan2(dx, dy)))
+            }
+        }
+        let current = sprite.body.zRotation
+        let next = reduceMotion ? goal : current + (goal - current) * 0.25
+        guard abs(next - current) > 0.001 else { return }
+        sprite.body.zRotation = next
+        sprite.bar?.zRotation = -next
     }
 
     private func makeSprite(_ unit: SimUnit) -> UnitSprite {

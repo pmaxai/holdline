@@ -48,6 +48,9 @@ struct HUDSnapshot: Equatable {
 final class BattleController {
     private(set) var hud = HUDSnapshot()
     private(set) var isRunning = false
+    /// A run is on and the Citadel still stands (not waiting on a revive).
+    /// Changes only when that flips, so views can watch it cheaply.
+    private(set) var isFighting = false
     private(set) var runID = 0
     var speed = 1 {
         didSet { simulation?.speed = speed }
@@ -97,6 +100,7 @@ final class BattleController {
         self.speed = speed
         runID += 1
         isRunning = true
+        setFighting(true)
         paused = false
         lastState = .running
         accumulator = 0
@@ -108,6 +112,7 @@ final class BattleController {
 
     func stop() {
         isRunning = false
+        setFighting(false)
         link?.invalidate()
         link = nil
         refreshHUD()
@@ -220,9 +225,14 @@ final class BattleController {
         guard let simulation else { return }
         if simulation.state != lastState {
             lastState = simulation.state
+            setFighting(isRunning && simulation.state == .running)
             refreshHUD()
             onStateChange?(simulation.state)
         }
+    }
+
+    private func setFighting(_ value: Bool) {
+        if isFighting != value { isFighting = value }
     }
 
     func refreshHUD() {

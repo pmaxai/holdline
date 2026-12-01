@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 3,
+  "version": 4,
   "lane": {
     "length": 1000,
     "ticksPerSecond": 30,
@@ -16,7 +16,13 @@
     "frontPosition": 30,
     "turretDamage": 4,
     "turretInterval": 0.5,
-    "turretRange": 300
+    "turretRange": 300,
+    "turretTargets": 3,
+    "damageTaken": 0.5,
+    "wardRange": 270,
+    "wardDamageBonus": 0.5,
+    "wardDamageReduction": 0.35,
+    "wardSpawnSpeed": 1
   },
   "troops": [
     { "kind": "pikeman", "hp": 40, "damage": 6, "attackInterval": 1.0, "range": 20, "speed": 60, "spawnInterval": 3, "enabled": true },
@@ -61,28 +67,27 @@
     { "kind": "troopDamage", "effectPerLevel": 0.05 },
     { "kind": "troopHP", "effectPerLevel": 0.05 },
     { "kind": "spawnSpeed", "effectPerLevel": 0.03, "maxLevel": 50 },
-    { "kind": "fieldCap", "effectPerLevel": 1, "levelsPerStep": 2, "maxLevel": 20 },
     { "kind": "bastionHP", "effectPerLevel": 0.05 },
     { "kind": "bastionRegen", "effectPerLevel": 0.5 },
     { "kind": "turretDamage", "effectPerLevel": 0.08 },
     { "kind": "coinBonus", "effectPerLevel": 0.03 }
   ],
   "workshop": [
-    { "kind": "troopDamage", "group": "attack", "effectPerLevel": 0.03, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
-    { "kind": "attackSpeed", "group": "attack", "effectPerLevel": 0.01, "baseCost": 30, "growth": 1.17, "maxLevel": 50, "capBonusApplies": true },
-    { "kind": "archerRange", "group": "attack", "effectPerLevel": 0.02, "baseCost": 40, "growth": 1.18, "maxLevel": 25, "capBonusApplies": true },
-    { "kind": "critChance", "group": "attack", "effectPerLevel": 0.005, "baseCost": 50, "growth": 1.18, "maxLevel": 40, "capBonusApplies": true },
-    { "kind": "turretDamage", "group": "attack", "effectPerLevel": 0.04, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
-    { "kind": "troopHP", "group": "defense", "effectPerLevel": 0.03, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
-    { "kind": "bastionHP", "group": "defense", "effectPerLevel": 0.04, "baseCost": 20, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
-    { "kind": "bastionRegen", "group": "defense", "effectPerLevel": 0.3, "baseCost": 30, "growth": 1.16, "maxLevel": 60, "capBonusApplies": true },
-    { "kind": "shieldBlock", "group": "defense", "effectPerLevel": 0.01, "baseCost": 40, "growth": 1.18, "maxLevel": 30, "capBonusApplies": true },
-    { "kind": "fieldCap", "group": "defense", "effectPerLevel": 1, "baseCost": 200, "growth": 1.6, "maxLevel": 10, "capBonusApplies": false },
-    { "kind": "coinsPerKill", "group": "economy", "effectPerLevel": 0.03, "baseCost": 25, "growth": 1.15, "maxLevel": 100, "capBonusApplies": true },
-    { "kind": "scrapPerRun", "group": "economy", "effectPerLevel": 0.02, "baseCost": 40, "growth": 1.17, "maxLevel": 100, "capBonusApplies": true },
-    { "kind": "startingCoins", "group": "economy", "effectPerLevel": 10, "baseCost": 30, "growth": 1.15, "maxLevel": 50, "capBonusApplies": true },
-    { "kind": "offlineRate", "group": "economy", "effectPerLevel": 0.05, "baseCost": 60, "growth": 1.2, "maxLevel": 50, "capBonusApplies": true },
-    { "kind": "bossBounty", "group": "economy", "effectPerLevel": 0.1, "baseCost": 35, "growth": 1.17, "maxLevel": 50, "capBonusApplies": true }
+    { "kind": "troopDamage", "group": "attack", "effectPerLevel": 0.03, "baseCost": 25, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "attackSpeed", "group": "attack", "effectPerLevel": 0.01, "baseCost": 38, "growth": 1.12, "maxLevel": 50, "capBonusApplies": true },
+    { "kind": "archerRange", "group": "attack", "effectPerLevel": 0.02, "baseCost": 51, "growth": 1.13, "maxLevel": 25, "capBonusApplies": true },
+    { "kind": "critChance", "group": "attack", "effectPerLevel": 0.005, "baseCost": 64, "growth": 1.13, "maxLevel": 40, "capBonusApplies": true },
+    { "kind": "turretDamage", "group": "attack", "effectPerLevel": 0.04, "baseCost": 25, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "troopHP", "group": "defense", "effectPerLevel": 0.03, "baseCost": 25, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "bastionHP", "group": "defense", "effectPerLevel": 0.04, "baseCost": 25, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "bastionRegen", "group": "defense", "effectPerLevel": 0.3, "baseCost": 38, "growth": 1.11, "maxLevel": 60, "capBonusApplies": true },
+    { "kind": "shieldBlock", "group": "defense", "effectPerLevel": 0.01, "baseCost": 51, "growth": 1.13, "maxLevel": 30, "capBonusApplies": true },
+    { "kind": "fieldCap", "group": "defense", "effectPerLevel": 1, "baseCost": 150, "growth": 1.25, "maxLevel": 25, "capBonusApplies": false },
+    { "kind": "coinsPerKill", "group": "economy", "effectPerLevel": 0.03, "baseCost": 32, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "scrapPerRun", "group": "economy", "effectPerLevel": 0.02, "baseCost": 54, "growth": 1.11, "maxLevel": 100, "capBonusApplies": true },
+    { "kind": "startingCoins", "group": "economy", "effectPerLevel": 10, "baseCost": 36, "growth": 1.11, "maxLevel": 50, "capBonusApplies": true },
+    { "kind": "offlineRate", "group": "economy", "effectPerLevel": 0.05, "baseCost": 85, "growth": 1.13, "maxLevel": 50, "capBonusApplies": true },
+    { "kind": "bossBounty", "group": "economy", "effectPerLevel": 0.1, "baseCost": 45, "growth": 1.12, "maxLevel": 50, "capBonusApplies": true }
   ],
   "research": [
     { "kind": "unlockArchers", "cost": 20, "time": 300, "requirement": { "type": "runs", "value": 1 } },
@@ -123,7 +128,8 @@
     "doubleOffline": 20,
     "overclock": 40,
     "workshopGemsPerRun": 10,
-    "workshopReferenceWave": 10
+    "workshopReferenceWave": 10,
+    "workshopLevelGemCap": 30000
   },
   "missions": {
     "perDay": 3,

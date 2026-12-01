@@ -47,12 +47,27 @@ def hold(b, position, ranged_offset=60):
 def gem_price(b, gems_per_run):
     b["gemPrices"]["workshopGemsPerRun"] = gems_per_run
 
-# Round 5b: the spender also pays to finish research (incl. workshop caps) at once.
+def no_ward(b):
+    for key in ["turretTargets", "damageTaken", "wardRange", "wardDamageBonus", "wardDamageReduction", "wardSpawnSpeed"]:
+        b["bastion"].pop(key, None)
+
+def old_curves(b):
+    old = {"troopDamage": (20, 1.15), "attackSpeed": (30, 1.17), "archerRange": (40, 1.18), "critChance": (50, 1.18),
+           "turretDamage": (20, 1.15), "troopHP": (20, 1.15), "bastionHP": (20, 1.15), "bastionRegen": (30, 1.16),
+           "shieldBlock": (40, 1.18), "fieldCap": (200, 1.6), "coinsPerKill": (25, 1.15), "scrapPerRun": (40, 1.17),
+           "startingCoins": (30, 1.15), "offlineRate": (60, 1.2), "bossBounty": (35, 1.17)}
+    for w in b["workshop"]:
+        w["baseCost"], w["growth"] = old[w["kind"]]
+
+# Round 6: individual targeting, the Citadel ward, flatter forge curves and
+# no in-battle field cap. Which enemy growth keeps the pacing in band?
 VARIANTS = {
-    "g5a-40-per-run": lambda b: gem_price(b, 40),
-    "g5b-20-per-run": lambda b: gem_price(b, 20),
-    "g5c-10-per-run": lambda b: gem_price(b, 10),
-    "g5d-5-per-run": lambda b: gem_price(b, 5),
+    "r6a-as-is": lambda b: None,
+    "r6b-no-ward": no_ward,
+    "r6c-old-curves": old_curves,
+    "r6d-hp1065": lambda b: enemy_growth(b, 1.065, 1.04),
+    "r6e-hp107": lambda b: enemy_growth(b, 1.07, 1.045),
+    "r6f-hp1055": lambda b: enemy_growth(b, 1.055, 1.04),
 }
 
 def main(out):
