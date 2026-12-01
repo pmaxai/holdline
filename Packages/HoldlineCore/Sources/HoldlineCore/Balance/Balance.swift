@@ -15,7 +15,7 @@ public enum AbilityKind: String, Codable, CaseIterable, Sendable, Hashable {
 }
 
 public enum InRunUpgradeKind: String, Codable, CaseIterable, Sendable, Hashable {
-    case troopDamage, troopHP, spawnSpeed, bastionHP, bastionRegen, turretDamage, coinBonus
+    case troopDamage, troopHP, spawnSpeed, fieldCap, bastionHP, bastionRegen, turretDamage, coinBonus
 }
 
 public enum WorkshopKind: String, Codable, CaseIterable, Sendable, Hashable {

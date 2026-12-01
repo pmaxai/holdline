@@ -114,7 +114,7 @@ public final class BattleSimulation {
     public var spawnSpeedMultiplier: Double { 1 + effect(.spawnSpeed) }
 
     public var fieldCap: Int {
-        balance.lane.fieldCap + workshop.fieldCap
+        balance.lane.fieldCap + workshop.fieldCap + Int(effect(.fieldCap))
     }
 
     public var bastionRegen: Double {

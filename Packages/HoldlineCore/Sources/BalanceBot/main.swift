@@ -85,7 +85,7 @@ let workshopWeights: [WorkshopKind: Double] = [
 ]
 
 let inRunWeights: [InRunUpgradeKind: Double] = [
-    .troopDamage: 1.0, .troopHP: 0.9, .spawnSpeed: 0.8, .bastionHP: 0.6,
+    .troopDamage: 1.0, .troopHP: 0.9, .fieldCap: 1.2, .spawnSpeed: 0.8, .bastionHP: 0.6,
     .bastionRegen: 0.5, .coinBonus: 0.5, .turretDamage: 0.4,
 ]
 

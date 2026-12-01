@@ -81,12 +81,19 @@ HP2 = lambda b: enemy_scale(b, 2, 1.3)
 
 HP25 = lambda b: enemy_scale(b, 2.5, 1.5)
 
-# Round 6 result (shipped in balance version 4): enemies 2.5× HP and 1.5×
-# damage, boss 4500 HP / 50 damage, wall limit 5. Session 1 14, day 1 24,
-# day 3 34, day 7 45; last stand about 36 s, 4.7 ward holds per run.
+# Round 6 result (balance version 4): enemies 2.5x HP and 1.5x damage, boss
+# 4500 HP / 50 damage, wall limit 5. Session 1 14, day 1 24, day 3 34, day 7 45.
+#
+# Round 8: the in-battle field cap is back, now without a level limit.
+# How much tougher must enemies get to keep the pacing?
 VARIANTS = {
-    "r7-shipped": lambda b: None,
-    "r7-no-ward": no_ward,
+    "r8a-as-is": lambda b: None,
+    "r8b-hp112": lambda b: enemy_scale(b, 1.12, 1.07),
+    "r8c-hp120": lambda b: enemy_scale(b, 1.2, 1.1),
+    "r8d-hp140": lambda b: enemy_scale(b, 1.4, 1.2),
+    "r8e-g1065": lambda b: enemy_growth(b, 1.065, 1.04),
+    "r8f-boss5500": lambda b: boss(b, hp=5500, damage=50),
+    "r8g-hp120-g1065": scaled(lambda b: enemy_scale(b, 1.2, 1.1), lambda b: enemy_growth(b, 1.065, 1.04)),
 }
 
 def main(out):
