@@ -105,11 +105,26 @@ jobs:
           done
           find screenshots -name '*.png' | sort
 
+      - name: In-app purchase review screenshots
+        if: matrix.label == 'iphone-6.3'
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" \
+          TEST_RUNNER_SCREENSHOT_DEVICE="${{ matrix.label }}" \
+          xcodebuild test-without-building \
+            -project Holdline.xcodeproj -scheme Holdline \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:HoldlineUITests/ScreenshotTests/testInAppPurchaseReviewScreenshots \
+            | xcbeautify --renderer github-actions
+          find screenshots/iap -name '*.png' | sort
+
       - name: Check screenshot sizes
         # App Store Connect rejects other sizes and images with an alpha channel.
         run: |
           bad=0
-          for f in screenshots/en/*/*.png screenshots/de/*/*.png; do
+          for f in screenshots/en/*/*.png screenshots/de/*/*.png screenshots/iap/*/*.png; do
+            [ -e "$f" ] || continue
             w=$(sips -g pixelWidth "$f" | awk '/pixelWidth/ {print $2}')
             h=$(sips -g pixelHeight "$f" | awk '/pixelHeight/ {print $2}')
             alpha=$(sips -g hasAlpha "$f" | awk '/hasAlpha/ {print $2}')

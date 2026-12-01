@@ -7,6 +7,7 @@ struct StoreView: View {
 
     var body: some View {
         let meta = model.meta
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ScreenHeader(title: "Store") {
@@ -38,8 +39,9 @@ struct StoreView: View {
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .padding(.horizontal, 20)
                     .padding(.top, 4)
+                    .id("gems")
 
-                if model.store.products.isEmpty {
+                if !model.store.hasCatalog {
                     HStack(spacing: 10) {
                         if model.store.isLoading { ProgressView() }
                         Text(model.store.isLoading ? LocalizedStringKey("Loading the store…") : LocalizedStringKey("The store isn't available right now."))
@@ -103,6 +105,12 @@ struct StoreView: View {
                     .padding(.bottom, 28)
             }
         }
+        .onAppear {
+            if let anchor = model.demo?.storeAnchor {
+                DispatchQueue.main.async { proxy.scrollTo(anchor, anchor: .top) }
+            }
+        }
+        }
         .background(Theme.background.ignoresSafeArea())
         .task {
             if model.store.products.isEmpty { await model.store.loadProducts() }
@@ -127,7 +135,7 @@ private struct GemPackCard: View {
                     .frame(height: 34)
                 Text(verbatim: BigNumber.format(Double(gems)))
                     .font(Theme.number(20, weight: .heavy))
-                Text(model.store.product(productID)?.displayName ?? "")
+                Text(verbatim: model.store.displayName(productID))
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
