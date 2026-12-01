@@ -111,6 +111,12 @@ struct StoreView: View {
             }
         }
         }
+        // Scrolled content slides under a solid strip behind the status bar.
+        .overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 0)
+                .background(Theme.background.ignoresSafeArea(edges: .top))
+        }
         .background(Theme.background.ignoresSafeArea())
         .task {
             if model.store.products.isEmpty { await model.store.loadProducts() }
@@ -253,7 +259,6 @@ struct OfferView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Capsule().fill(Theme.stroke).frame(width: 40, height: 5).padding(.top, 8)
             Text(productID == StoreService.charterID ? LocalizedStringKey("All research slots are busy") : LocalizedStringKey("A boost for your army"))
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
                 .multilineTextAlignment(.center)
@@ -264,7 +269,9 @@ struct OfferView: View {
             Spacer(minLength: 0)
         }
         .padding(20)
+        .padding(.top, 12)
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
     }
 }
