@@ -59,15 +59,29 @@ def old_curves(b):
     for w in b["workshop"]:
         w["baseCost"], w["growth"] = old[w["kind"]]
 
-# Round 6: individual targeting, the Citadel ward, flatter forge curves and
-# no in-battle field cap. Which enemy growth keeps the pacing in band?
+def bastion(b, **values):
+    b["bastion"].update(values)
+
+def scaled(*changes):
+    def apply(b):
+        for change in changes:
+            change(b)
+    return apply
+
+STRONG = lambda b: enemy_growth(b, 1.07, 1.045)
+BOSS15 = lambda b: boss(b, hp=3500)
+
+# Round 6b: the ward makes bosses beatable at the wall, so bosses and enemy
+# growth must rise; a limit on wall attackers stretches the last stand.
 VARIANTS = {
-    "r6a-as-is": lambda b: None,
-    "r6b-no-ward": no_ward,
-    "r6c-old-curves": old_curves,
-    "r6d-hp1065": lambda b: enemy_growth(b, 1.065, 1.04),
-    "r6e-hp107": lambda b: enemy_growth(b, 1.07, 1.045),
-    "r6f-hp1055": lambda b: enemy_growth(b, 1.055, 1.04),
+    "r6g-a-hp107-boss3500": scaled(STRONG, BOSS15),
+    "r6h-b-boss-dmg": scaled(STRONG, lambda b: boss(b, hp=3500, damage=45)),
+    "r6i-c-hp1075": scaled(lambda b: enemy_growth(b, 1.075, 1.045), BOSS15),
+    "r6j-d-wall6": scaled(STRONG, BOSS15, lambda b: bastion(b, wallAttackers=6)),
+    "r6k-e-wall6-taken35": scaled(STRONG, BOSS15, lambda b: bastion(b, wallAttackers=6, damageTaken=0.35)),
+    "r6l-f-boss4700": scaled(STRONG, lambda b: boss(b, hp=4700)),
+    "r6m-g-bossgrowth": scaled(STRONG, lambda b: boss_growth(b, hp=1.06)),
+    "r6n-h-wall4": scaled(STRONG, BOSS15, lambda b: bastion(b, wallAttackers=4)),
 }
 
 def main(out):

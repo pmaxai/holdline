@@ -55,7 +55,7 @@ final class MetaTests: XCTestCase {
         var meta = makeMeta()
         meta.addScrap(1_000)
         XCTAssertEqual(meta.buyWorkshop(.troopDamage, amount: .one), 1)
-        XCTAssertEqual(meta.save.scrap, 980)
+        XCTAssertEqual(meta.save.scrap, 1_000 - balance.workshopDef(.troopDamage).baseCost)
         let ten = meta.workshopPurchase(.troopDamage, amount: .ten)
         XCTAssertEqual(ten.levels, 10)
         XCTAssertEqual(meta.buyWorkshop(.troopDamage, amount: .ten), 10)

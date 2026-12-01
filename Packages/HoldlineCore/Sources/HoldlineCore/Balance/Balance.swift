@@ -77,6 +77,9 @@ public struct BastionConfig: Codable, Sendable {
     public var damageTakenValue: Double?
     /// Extra troop spawn speed while an enemy is inside the ward.
     public var wardSpawnSpeedValue: Double?
+    /// Most enemies that can strike the Citadel at once; the rest wait their
+    /// turn at the wall. Nil means no limit.
+    public var wallAttackersValue: Int?
 
     public var wardRange: Double { wardRangeValue ?? 0 }
     public var wardDamageBonus: Double { wardDamageBonusValue ?? 0 }
@@ -84,6 +87,7 @@ public struct BastionConfig: Codable, Sendable {
     public var turretTargets: Int { max(1, turretTargetsValue ?? 1) }
     public var damageTaken: Double { damageTakenValue ?? 1 }
     public var wardSpawnSpeed: Double { wardSpawnSpeedValue ?? 0 }
+    public var wallAttackers: Int { max(1, wallAttackersValue ?? Int.max) }
     /// Where the ward ends, measured along the lane.
     public var wardEdge: Double { frontPosition + wardRange }
 
@@ -95,6 +99,7 @@ public struct BastionConfig: Codable, Sendable {
         case turretTargetsValue = "turretTargets"
         case damageTakenValue = "damageTaken"
         case wardSpawnSpeedValue = "wardSpawnSpeed"
+        case wallAttackersValue = "wallAttackers"
     }
 }
 

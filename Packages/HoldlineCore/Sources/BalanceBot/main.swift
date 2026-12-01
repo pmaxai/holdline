@@ -66,6 +66,8 @@ struct Trace {
     /// Times enemies reached the Citadel, and how many of those it survived.
     var breaches = 0
     var breachesHeld = 0
+    /// Times enemies stood in the ward for a few seconds and were driven out.
+    var wardHolds = 0
 }
 
 let targets: [Target] = [
@@ -153,6 +155,7 @@ var lastRunBossAlive = false
 var lastRunStand: Double?
 var lastRunBreaches = 0
 var lastRunBreachesHeld = 0
+var lastRunWardHolds = 0
 
 /// A breach ends when the Citadel goes this many game seconds without a hit.
 let breachQuietSeconds = 15.0
@@ -163,12 +166,14 @@ func playRun(_ meta: inout MetaGame, profile: Profile, seed: UInt64) -> RunResul
     lastRunStand = nil
     lastRunBreaches = 0
     lastRunBreachesHeld = 0
+    lastRunWardHolds = 0
     sim.emitsDetailedEvents = false
     sim.speed = meta.maxGameSpeed
     var nextDecision = 0.0
     var previousHP = sim.bastionHP
     var breachStart: Double?
     var lastHit = -Double.infinity
+    var wardSince: Double?
     while sim.state != .finished {
         if sim.state == .defeated {
             lastRunBossAlive = sim.units.contains { $0.alive && $0.isBoss }
@@ -195,6 +200,12 @@ func playRun(_ meta: inout MetaGame, profile: Profile, seed: UInt64) -> RunResul
             lastRunBreachesHeld += 1
         }
         previousHP = sim.bastionHP
+        if sim.wardActive {
+            if wardSince == nil { wardSince = sim.time }
+        } else if let since = wardSince {
+            if sim.state == .running, sim.time - since >= 3 { lastRunWardHolds += 1 }
+            wardSince = nil
+        }
         if sim.time >= nextDecision {
             nextDecision += profile.decisionInterval
             while true {
@@ -257,6 +268,7 @@ func simulatePlayer(profile: Profile, seed: UInt64, balance: Balance) -> Trace {
                 if let stand = lastRunStand { trace.lastStands.append(stand) }
                 trace.breaches += lastRunBreaches
                 trace.breachesHeld += lastRunBreachesHeld
+                trace.wardHolds += lastRunWardHolds
                 if trace.runs == 1 {
                     trace.firstRunWave = result.wave
                     trace.firstRunMinutes = result.realSeconds / 60
@@ -324,8 +336,8 @@ lines.append("# Balancing bot report")
 lines.append("")
 lines.append("Balance version \(balance.version). Best wave on battlefield 1, median across simulated players; about \(runsPerProfile) runs per profile. Pass band: target ±\(Int(tolerance * 100))%.")
 lines.append("")
-lines.append("| Profile | Players | Runs | First run | Session 1 | Day 1 | Day 2 | Day 3 | Day 5 | Day 7 | Median run | Boss alive at defeat | Last stand | Breaches held | Gems by day 7 |")
-lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+lines.append("| Profile | Players | Runs | First run | Session 1 | Day 1 | Day 2 | Day 3 | Day 5 | Day 7 | Median run | Boss alive at defeat | Last stand | Breaches held | Ward holds per run | Gems by day 7 |")
+lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 
 var failures: [String] = []
 var rows: [String] = []
@@ -354,7 +366,8 @@ for profile in profiles {
     let gems = median(traces.map { Double($0.gemsEarned) })
     let stand = median(traces.flatMap(\.lastStands))
     let held = Double(traces.map(\.breachesHeld).reduce(0, +)) / Double(max(1, traces.map(\.breaches).reduce(0, +)))
-    rows.append("| \(profile.name) | \(traces.count) | \(totalRuns) | wave \(format(first)) in \(format(firstMinutes)) min | \(format(session1)) | \(format(day1)) | \(format(day2)) | \(format(day3)) | \(format(day5)) | \(format(day7)) | \(format(runLength)) min | \(Int((bossShare * 100).rounded()))% | \(format(stand)) s | \(Int((held * 100).rounded()))% | \(format(gems)) |")
+    let wardHolds = Double(traces.map(\.wardHolds).reduce(0, +)) / Double(max(1, totalRuns))
+    rows.append("| \(profile.name) | \(traces.count) | \(totalRuns) | wave \(format(first)) in \(format(firstMinutes)) min | \(format(session1)) | \(format(day1)) | \(format(day2)) | \(format(day3)) | \(format(day5)) | \(format(day7)) | \(format(runLength)) min | \(Int((bossShare * 100).rounded()))% | \(format(stand)) s | \(Int((held * 100).rounded()))% | \(format(wardHolds)) | \(format(gems)) |")
 
     if profile.name == "active" {
         for target in targets {
@@ -376,7 +389,7 @@ for profile in profiles {
 
 lines.append(contentsOf: rows)
 lines.append("")
-lines.append("Last stand: median game seconds from the first hit on the Citadel to its fall. Breaches held: share of times enemies reached the Citadel that it survived (\(Int(breachQuietSeconds)) s without a hit).")
+lines.append("Last stand: median game seconds from the first hit on the Citadel to its fall. Breaches held: share of times enemies reached the Citadel that it survived (\(Int(breachQuietSeconds)) s without a hit). Ward holds: enemies stood in the ward for 3 s or more and were driven out.")
 lines.append("")
 lines.append(contentsOf: notes)
 lines.append("")

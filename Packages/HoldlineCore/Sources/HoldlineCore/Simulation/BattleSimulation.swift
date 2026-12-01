@@ -676,6 +676,7 @@ public final class BattleSimulation {
 
     private func enemiesAct() {
         let bastionFront = balance.bastion.frontPosition
+        var wallSlots = balance.bastion.wallAttackers
         var troopPointer = 0
         for index in enemyOrder {
             guard state == .running else { return }
@@ -714,6 +715,9 @@ public final class BattleSimulation {
                 }
             } else if pos - bastionFront <= range {
                 units[index].attacking = true
+                // The nearest enemies take the places at the wall; the rest wait.
+                guard wallSlots > 0 else { continue }
+                wallSlots -= 1
                 if units[index].cooldown <= 0 {
                     damageBastion(units[index].damage)
                     units[index].cooldown += units[index].attackInterval
