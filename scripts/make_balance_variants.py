@@ -79,15 +79,18 @@ BOSS = lambda hp: (lambda b: boss(b, hp=hp))
 
 HP2 = lambda b: enemy_scale(b, 2, 1.3)
 
-# Round 6d: day 1 sits at 25 because the Citadel now outlasts the wave-20
-# boss for a few waves. Bosses hit the walls harder so that fight is decisive.
+HP25 = lambda b: enemy_scale(b, 2.5, 1.5)
+
+# Round 6e: around r6z (enemies 2.5× HP, 1.5× damage; boss 3500 HP, 50
+# damage; wall limit 6), which sits on the edge of the band for session 1
+# and day 1. A sturdier boss gates the early waves a little more.
 VARIANTS = {
-    "r6w-hp2-bd50": scaled(WALL6, HP2, lambda b: boss(b, hp=3500, damage=50)),
-    "r6x-hp2-bd70": scaled(WALL6, HP2, lambda b: boss(b, hp=3500, damage=70)),
-    "r6y-hp2-bd100": scaled(WALL6, HP2, lambda b: boss(b, hp=3500, damage=100)),
-    "r6z-hp25-bd50": scaled(WALL6, lambda b: enemy_scale(b, 2.5, 1.5), lambda b: boss(b, hp=3500, damage=50)),
-    "r6za-hp2-g1065-bd50": scaled(WALL6, HP2, lambda b: boss(b, hp=3500, damage=50), lambda b: enemy_growth(b, 1.065, 1.04)),
-    "r6zb-hp2-bd50-wall5": scaled(lambda b: bastion(b, wallAttackers=5), HP2, lambda b: boss(b, hp=3500, damage=50)),
+    "r7a-boss4500": scaled(WALL6, HP25, lambda b: boss(b, hp=4500, damage=50)),
+    "r7b-boss4000": scaled(WALL6, HP25, lambda b: boss(b, hp=4000, damage=50)),
+    "r7c-hp225-boss4500": scaled(WALL6, lambda b: enemy_scale(b, 2.25, 1.4), lambda b: boss(b, hp=4500, damage=50)),
+    "r7d-boss4500-wall5": scaled(lambda b: bastion(b, wallAttackers=5), HP25, lambda b: boss(b, hp=4500, damage=50)),
+    "r7e-boss4500-growth104": scaled(WALL6, HP25, lambda b: boss(b, hp=4500, damage=50), lambda b: boss_growth(b, hp=1.04)),
+    "r7f-boss5500": scaled(WALL6, HP25, lambda b: boss(b, hp=5500, damage=50)),
 }
 
 def main(out):
