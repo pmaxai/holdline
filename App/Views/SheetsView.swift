@@ -108,7 +108,7 @@ private struct CalendarStrip: View {
                         Text("Day \(index + 1)")
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(Theme.secondaryText)
-                        Image(systemName: reward.gems > 0 ? "diamond.fill" : "gearshape.2.fill")
+                        Image(systemName: reward.gems > 0 ? "diamond.fill" : "drop.fill")
                             .foregroundStyle(reward.gems > 0 ? Theme.gems : Theme.scrap)
                         Text(verbatim: reward.gems > 0 ? "\(reward.gems)" : BigNumber.format(reward.scrap))
                             .font(Theme.number(11, weight: .bold))
@@ -167,7 +167,7 @@ struct RunSummaryView: View {
                 }
 
                 VStack(spacing: 10) {
-                    rewardRow(.scrap, rewards.scrap, label: rewards.overclocked ? "Scrap (overclocked 2×)" : "Scrap")
+                    rewardRow(.scrap, rewards.scrap, label: rewards.overclocked ? "Essence (overclocked 2×)" : "Essence")
                     if rewards.bossGems > 0 { rewardRow(.gems, Double(rewards.bossGems), label: "Gems from bosses") }
                     if rewards.milestoneGems > 0 { rewardRow(.gems, Double(rewards.milestoneGems), label: "Gems for wave milestones") }
                     HStack {
@@ -201,18 +201,18 @@ struct RunSummaryView: View {
                 }
 
                 if tutorial {
-                    HintBubble(text: "Spend your Scrap in the Workshop to grow stronger.", systemImage: "hammer.fill")
+                    HintBubble(text: "Spend your Essence in the Forge to grow stronger.", systemImage: "hammer.fill")
                 }
 
                 VStack(spacing: 10) {
                     if tutorial {
-                        Button("Open the Workshop") { model.continueAfterSummary(openWorkshop: true) }
+                        Button("Open the Forge") { model.continueAfterSummary(openWorkshop: true) }
                             .buttonStyle(PrimaryButtonStyle(color: Theme.coins))
                     } else {
                         Button("Next run") { model.continueAfterSummary(openWorkshop: false) }
                             .buttonStyle(PrimaryButtonStyle())
                             .accessibilityIdentifier("nextRun")
-                        Button("Workshop") { model.continueAfterSummary(openWorkshop: true) }
+                        Button("Forge") { model.continueAfterSummary(openWorkshop: true) }
                             .buttonStyle(PrimaryButtonStyle(color: Theme.panelRaised))
                             .foregroundStyle(Theme.text)
                     }

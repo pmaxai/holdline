@@ -25,11 +25,11 @@ struct RootView: View {
                 .tabItem { Label("Battle", systemImage: "shield.lefthalf.filled") }
                 .tag(AppTab.battle)
             WorkshopView()
-                .tabItem { Label("Workshop", systemImage: "hammer.fill") }
+                .tabItem { Label("Forge", systemImage: "hammer.fill") }
                 .tag(AppTab.workshop)
                 .badge(model.tutorial == .openWorkshop ? 1 : 0)
             LabView()
-                .tabItem { Label("Lab", systemImage: "flask.fill") }
+                .tabItem { Label("Arcanum", systemImage: "book.closed.fill") }
                 .tag(AppTab.lab)
                 .badge(model.tutorial == .openLab ? 1 : 0)
             ArmyView()

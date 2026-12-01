@@ -9,7 +9,7 @@ struct LabView: View {
         let now = model.now
         ScrollView {
             VStack(spacing: 14) {
-                ScreenHeader(title: "Lab") {
+                ScreenHeader(title: "Arcanum") {
                     HStack(spacing: 8) {
                         BalancePill(currency: .scrap, amount: meta.save.scrap)
                         BalancePill(currency: .gems, amount: Double(meta.save.gems))
@@ -226,7 +226,7 @@ private struct ResearchRow: View {
             let name = requirement.research.map { String(localized: $0.name) } ?? ""
             return String(localized: "Needs \(name)")
         case .bestWave: return String(localized: "Reach wave \(requirement.value ?? 0)")
-        case .workshopAtCap: return String(localized: "Max out any workshop upgrade")
+        case .workshopAtCap: return String(localized: "Max out any forge upgrade")
         }
     }
 }

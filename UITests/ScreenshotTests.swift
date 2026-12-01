@@ -61,8 +61,8 @@ final class ScreenshotTests: XCTestCase {
         ensureFullScreenApps()
         let screens: [(String, String, Double)] = [
             ("battle", "01-battle", 6),
-            ("workshop", "02-workshop", 3),
-            ("lab", "03-lab", 3),
+            ("workshop", "02-forge", 3),
+            ("lab", "03-arcanum", 3),
             ("army", "04-army", 3),
             ("missions", "05-missions", 3),
         ]

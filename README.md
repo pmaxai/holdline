@@ -1,8 +1,8 @@
 # Holdline
 
-Holdline is a single-player idle lane-defense game for iPhone and iPad. Your geometric troops march out of the Bastion along one lane and fight waves of enemy troops. Every run makes the army permanently stronger. Runs last 3–8 minutes, the game works fully offline, and it earns money only from in-app purchases.
+Holdline is a single-player idle lane-defense game for iPhone and iPad. Summoned wardens march out of a crystal Citadel along one lane and hold it against creatures pouring from a void rift. Every run makes the army permanently stronger. Runs last 3–8 minutes, the game works fully offline, and it earns money only from in-app purchases.
 
-This repository holds the first playable: one battlefield (Outpost), three troop types, three enemy types plus the Monolith boss, the workshop, the research lab, offline patrol, daily missions, the store, iCloud saves, a Game Center leaderboard, and English and German text.
+This repository holds the first playable: one battlefield (Outpost), three troop types, the void creatures plus the Colossus boss, the Forge (permanent upgrades), the Arcanum (research), offline patrol, daily missions, the store, iCloud saves, a Game Center leaderboard, and English and German text.
 
 ## Layout
 

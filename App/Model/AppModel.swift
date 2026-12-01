@@ -402,7 +402,7 @@ final class AppModel {
     func cycleSpeed() {
         let maxSpeed = meta.maxGameSpeed
         guard maxSpeed > 1 else {
-            showToast(String(localized: "Research Game speed 2× in the Lab"), systemImage: "forward.fill")
+            showToast(String(localized: "Research Game speed 2× in the Arcanum"), systemImage: "forward.fill")
             return
         }
         let next = meta.gameSpeed >= maxSpeed ? 1 : meta.gameSpeed + 1
@@ -614,7 +614,7 @@ final class AppModel {
             performCollectOffline(doubled: false)
             return
         }
-        confirmGems(balance.gemPrices.doubleOffline, for: String(localized: "Double Scrap from offline patrol"), inSheet: true) { [weak self] in
+        confirmGems(balance.gemPrices.doubleOffline, for: String(localized: "Double Essence from offline patrol"), inSheet: true) { [weak self] in
             self?.performCollectOffline(doubled: true)
         }
     }
@@ -623,7 +623,7 @@ final class AppModel {
         let amount = meta.collectOffline(now: Date(), doubled: doubled)
         sheet = nil
         if amount > 0 {
-            showToast(String(localized: "+\(BigNumber.format(amount)) Scrap"), systemImage: "gearshape.2.fill")
+            showToast(String(localized: "+\(BigNumber.format(amount)) Essence"), systemImage: "drop.fill")
         }
         persist()
     }
@@ -661,7 +661,7 @@ final class AppModel {
 
     private func performBuyOverclock() {
         if meta.buyOverclock() {
-            showToast(String(localized: "Overclock ready: 2× Scrap next run"), systemImage: "bolt.circle.fill")
+            showToast(String(localized: "Overclock ready: 2× Essence next run"), systemImage: "bolt.circle.fill")
             persist()
         } else if !meta.save.overclockNextRun {
             showToast(String(localized: "Not enough gems"), systemImage: "diamond")

@@ -70,13 +70,13 @@ struct StoreView: View {
                 VStack(spacing: 10) {
                     GemUseRow(
                         title: "Overclock",
-                        detail: meta.save.overclockNextRun ? "Ready: your next run pays 2× Scrap." : "2× Scrap for your next run.",
+                        detail: meta.save.overclockNextRun ? "Ready: your next run pays 2× Essence." : "2× Essence for your next run.",
                         price: model.balance.gemPrices.overclock,
                         enabled: !meta.save.overclockNextRun
                     ) { model.buyOverclock() }
                     GemUseRow(
                         title: "Skins",
-                        detail: "Colour palettes, trails and Bastion styles in the Army tab.",
+                        detail: "Colour palettes, trails and Citadel styles in the Army tab.",
                         price: nil,
                         enabled: true
                     ) { model.tab = .army }
@@ -172,11 +172,11 @@ struct OfferCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 if isCharter {
                     bullet("square.stack.3d.up.fill", "A second research slot, for good")
-                    bullet("moon.stars.fill", "Double Scrap from offline patrol")
+                    bullet("moon.stars.fill", "Double Essence from offline patrol")
                     bullet("forward.fill", "3× game speed in battle")
                 } else {
                     bullet("diamond.fill", "\(def?.gems ?? 0) gems")
-                    bullet("gearshape.2.fill", "\(Int(def?.scrap ?? 0)) Scrap")
+                    bullet("drop.fill", "\(Int(def?.scrap ?? 0)) Essence")
                     bullet("paintpalette.fill", "The Vanguard skin, only in this pack")
                 }
             }

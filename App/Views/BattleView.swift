@@ -122,7 +122,7 @@ private struct BattleTopBar: View {
                     .frame(minWidth: 70, alignment: .trailing)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Bastion HP"))
+            .accessibilityLabel(Text("Citadel HP"))
             .accessibilityValue(Text(verbatim: "\(Int(hud.bastionHP)) / \(Int(hud.bastionMaxHP))"))
             HStack(spacing: 8) {
                 Image(systemName: "timer")
@@ -365,7 +365,7 @@ private struct DefeatPanel: View {
             Image(systemName: "building.columns")
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(Theme.danger)
-            Text("The Bastion fell")
+            Text("The Citadel fell")
                 .font(.system(size: 24, weight: .heavy, design: .rounded))
             Text("You reached wave \(hud.wave).")
                 .font(.system(size: 15, weight: .medium, design: .rounded))

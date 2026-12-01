@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Draws the Holdline app icon: a blue triangle standing firm against a red octagon.
+"""Draws the Holdline app icon: a crystal citadel holding a glowing ward line
+against a void rift.
 
 Usage: python3 scripts/make_app_icon.py [out.png]
 Writes a 1024×1024 opaque PNG (App Store icons must not have transparency).
 """
 import math
+import random
 import sys
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -13,58 +15,140 @@ SIZE = 1024
 SS = 3  # supersampling for smooth edges
 S = SIZE * SS
 
+CYAN = (94, 234, 212)
+ICE = (165, 243, 252)
+WHITE = (240, 253, 255)
+MAGENTA = (232, 121, 249)
+VIOLET = (168, 85, 247)
 
-def polygon(cx, cy, r, sides, rotation):
-    return [
-        (cx + r * math.cos(rotation + i * 2 * math.pi / sides), cy + r * math.sin(rotation + i * 2 * math.pi / sides))
-        for i in range(sides)
-    ]
+
+def lerp(a, b, t):
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+
+def blurred(layer, radius):
+    return layer.filter(ImageFilter.GaussianBlur(radius))
+
+
+def paste(img, layer):
+    img.paste(layer, (0, 0), layer)
+
+
+def background():
+    img = Image.new("RGB", (S, S))
+    px = img.load()
+    top, mid, bottom = (36, 14, 64), (18, 10, 44), (6, 6, 22)
+    for y in range(S):
+        t = y / (S - 1)
+        color = lerp(top, mid, t / 0.5) if t < 0.5 else lerp(mid, bottom, (t - 0.5) / 0.5)
+        for x in range(S):
+            px[x, y] = color
+    # Faint stars.
+    rng = random.Random(7)
+    stars = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(stars)
+    for _ in range(140):
+        x, y = rng.uniform(0, S), rng.uniform(0, S * 0.75)
+        r = rng.uniform(1.5, 4.5) * SS
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randint(40, 140)))
+    paste(img, stars)
+    return img
+
+
+def rift(img):
+    """A jagged tear in the sky, dark inside with a magenta rim."""
+    cx, cy, rx, ry = S * 0.5, S * 0.19, S * 0.4, S * 0.085
+    rng = random.Random(11)
+    top, bottom = [], []
+    steps = 14
+    for i in range(steps + 1):
+        t = i / steps
+        x = cx - rx + 2 * rx * t
+        bulge = math.sin(math.pi * t) ** 0.8
+        jag = rng.uniform(0.55, 1.0) if 0 < i < steps else 0
+        top.append((x, cy - ry * bulge * jag))
+        bottom.append((x, cy + ry * bulge * rng.uniform(0.6, 1.0) if 0 < i < steps else cy))
+    tear = top + bottom[::-1]
+    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).polygon([(x, cy + (y - cy) * 2.4) for x, y in tear], fill=VIOLET + (170,))
+    paste(img, blurred(glow, S * 0.045))
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.polygon(tear, fill=(8, 0, 14, 255))
+    d.line(tear + [tear[0]], fill=MAGENTA + (255,), width=int(S * 0.01), joint="curve")
+    inner = [(cx + (x - cx) * 0.62, cy + (y - cy) * 0.45) for x, y in tear]
+    d.line(inner + [inner[0]], fill=(192, 38, 211, 170), width=int(S * 0.005), joint="curve")
+    paste(img, layer)
+
+
+def ward(img, y):
+    left, right = S * 0.08, S * 0.92
+    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).rounded_rectangle([left, y - S * 0.03, right, y + S * 0.03], radius=S * 0.03, fill=CYAN + (170,))
+    paste(img, blurred(glow, S * 0.025))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([left, y - S * 0.008, right, y + S * 0.008], radius=S * 0.008, fill=WHITE + (255,))
+    # Rune ticks along the ward.
+    for i in range(9):
+        x = left + (right - left) * (i + 0.5) / 9
+        h = S * (0.03 if i % 2 == 0 else 0.018)
+        d.line([(x, y - h), (x, y + h)], fill=ICE + (230,), width=int(S * 0.006))
+
+
+def crystal(d, cx, base, width, height, body, edge):
+    """A hexagonal crystal standing on `base`, tip at the top."""
+    w = width / 2
+    shoulder = base - height * 0.78
+    tip = base - height
+    outline = [(cx - w, base), (cx - w, shoulder), (cx, tip), (cx + w, shoulder), (cx + w, base)]
+    d.polygon(outline, fill=body)
+    # Lit left face and darker right face.
+    d.polygon([(cx - w, base), (cx - w, shoulder), (cx, tip), (cx - w * 0.15, shoulder), (cx - w * 0.15, base)], fill=edge[:3] + (90,))
+    d.line([(cx - w * 0.15, base), (cx - w * 0.15, shoulder), (cx, tip)], fill=WHITE + (200,), width=int(S * 0.005))
+    d.polygon(outline, outline=edge, width=int(S * 0.008))
+
+
+def citadel(img, ground):
+    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([S * 0.16, ground - S * 0.46, S * 0.84, ground + S * 0.08], fill=CYAN + (125,))
+    paste(img, blurred(glow, S * 0.07))
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    # Stone dais.
+    d.ellipse([S * 0.14, ground - S * 0.035, S * 0.86, ground + S * 0.075], fill=(16, 30, 52, 255), outline=CYAN + (200,), width=int(S * 0.005))
+    body = (20, 78, 96, 255)
+    crystal(d, S * 0.29, ground + S * 0.015, S * 0.12, S * 0.22, body, CYAN + (255,))
+    crystal(d, S * 0.71, ground + S * 0.015, S * 0.12, S * 0.22, body, CYAN + (255,))
+    crystal(d, S * 0.5, ground + S * 0.02, S * 0.2, S * 0.38, (24, 96, 118, 255), ICE + (255,))
+    paste(img, layer)
+    # A star of light at the top of the main crystal.
+    tip = (S * 0.5, ground + S * 0.02 - S * 0.38)
+    flare = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    f = ImageDraw.Draw(flare)
+    r = S * 0.05
+    f.polygon([(tip[0], tip[1] - r), (tip[0] + r * 0.18, tip[1]), (tip[0], tip[1] + r), (tip[0] - r * 0.18, tip[1])], fill=WHITE + (255,))
+    f.polygon([(tip[0] - r, tip[1]), (tip[0], tip[1] - r * 0.18), (tip[0] + r, tip[1]), (tip[0], tip[1] + r * 0.18)], fill=WHITE + (255,))
+    paste(img, blurred(flare, S * 0.004))
+
+
+def sparks(img):
+    rng = random.Random(3)
+    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for _ in range(14):
+        x = rng.uniform(S * 0.15, S * 0.85)
+        y = rng.uniform(S * 0.27, S * 0.36)
+        r = rng.uniform(4, 9) * SS
+        d.ellipse([x - r, y - r, x + r, y + r], fill=MAGENTA + (220,))
+    paste(img, blurred(layer, S * 0.004))
 
 
 def main(out):
-    img = Image.new("RGB", (S, S), (10, 15, 28))
-    px = img.load()
-    # Vertical gradient: deep violet at the top (enemy side) to navy at the bottom.
-    top, bottom = (40, 16, 48), (8, 14, 30)
-    for y in range(S):
-        t = y / (S - 1)
-        color = tuple(int(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
-        for x in range(0, S):
-            px[x, y] = color
-
-    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    g = ImageDraw.Draw(glow)
-    # Red glow behind the octagon, blue glow behind the triangle.
-    g.ellipse([S * 0.36, S * 0.02, S * 1.06, S * 0.72], fill=(220, 38, 38, 110))
-    g.ellipse([S * 0.0, S * 0.36, S * 0.72, S * 1.06], fill=(63, 167, 255, 120))
-    glow = glow.filter(ImageFilter.GaussianBlur(S * 0.08))
-    img.paste(glow, (0, 0), glow)
-
-    d = ImageDraw.Draw(img, "RGBA")
-
-    # The enemy: a red octagon, upper right.
-    oct_pts = polygon(S * 0.66, S * 0.36, S * 0.25, 8, math.pi / 8)
-    d.polygon(oct_pts, fill=(127, 29, 29, 255))
-    inner = polygon(S * 0.66, S * 0.36, S * 0.205, 8, math.pi / 8)
-    d.polygon(inner, fill=(153, 27, 27, 255))
-    d.polygon(oct_pts, outline=(248, 113, 113, 255), width=int(S * 0.022))
-
-    # The hold line: a teal bar the triangle stands on.
-    line_y = S * 0.79
-    d.rounded_rectangle([S * 0.12, line_y, S * 0.88, line_y + S * 0.035], radius=S * 0.018, fill=(45, 212, 191, 255))
-
-    # The player: a blue triangle standing firm, lower left.
-    tri = [(S * 0.36, S * 0.33), (S * 0.62, line_y - S * 0.01), (S * 0.10, line_y - S * 0.01)]
-    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).polygon([(x + S * 0.015, y + S * 0.02) for x, y in tri], fill=(0, 0, 0, 140))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(S * 0.02))
-    img.paste(shadow, (0, 0), shadow)
-    d = ImageDraw.Draw(img, "RGBA")
-    d.polygon(tri, fill=(63, 167, 255, 255))
-    # Lighter left face for depth.
-    d.polygon([tri[0], (S * 0.33, line_y - S * 0.01), tri[2]], fill=(125, 211, 252, 255))
-    d.polygon(tri, outline=(224, 242, 254, 255), width=int(S * 0.012))
-
+    img = background()
+    rift(img)
+    sparks(img)
+    ward(img, S * 0.4)
+    citadel(img, S * 0.84)
     img = img.resize((SIZE, SIZE), Image.LANCZOS)
     img.save(out, "PNG", optimize=True)
     print(out)

@@ -39,7 +39,7 @@ final class NotificationService {
         if meta.offlineScrapPerMinute > 0, untilFull > 60 {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Offline patrol is full")
-            content.body = String(localized: "Your army has collected all the Scrap it can carry. Come back to claim it.")
+            content.body = String(localized: "Your army has collected all the Essence it can carry. Come back to claim it.")
             content.sound = .default
             add(id: offlineID, content: content, after: untilFull)
         } else {
