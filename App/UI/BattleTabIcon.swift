@@ -19,7 +19,7 @@ enum BattleTabIcon {
     /// bitmaps, not symbol images: the tab bar re-tints symbol images.
     private static let frames: [UIImage] = (0..<frameCount).map { index in
         let phase = Double(index) / Double(frameCount)
-        let configuration = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        let configuration = UIImage.SymbolConfiguration(pointSize: 22, weight: .medium)
         guard let shape = UIImage(systemName: symbol, withConfiguration: configuration) else { return UIImage() }
         let size = shape.size
         let format = UIGraphicsImageRendererFormat.preferred()
