@@ -15,11 +15,25 @@ enum BattleTabIcon {
         UIColor(red: 0xE8 / 255, green: 0x79 / 255, blue: 0xF9 / 255, alpha: 1),
     ]
 
-    /// One coloured icon per animation frame, made once.
+    /// One coloured icon per animation frame, made once. They are plain
+    /// bitmaps, not symbol images: the tab bar re-tints symbol images.
     private static let frames: [UIImage] = (0..<frameCount).map { index in
         let phase = Double(index) / Double(frameCount)
-        let configuration = UIImage.SymbolConfiguration(paletteColors: [color(at: phase), color(at: phase + 0.4)])
-        let image = UIImage(systemName: symbol, withConfiguration: configuration) ?? UIImage()
+        let configuration = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        guard let shape = UIImage(systemName: symbol, withConfiguration: configuration) else { return UIImage() }
+        let size = shape.size
+        let format = UIGraphicsImageRendererFormat.preferred()
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            shape.withTintColor(.white, renderingMode: .alwaysOriginal).draw(in: CGRect(origin: .zero, size: size))
+            // Paint a moving three-colour gradient into the shape only.
+            let cg = context.cgContext
+            cg.setBlendMode(.sourceIn)
+            let colors = [color(at: phase), color(at: phase + 1.0 / 3), color(at: phase + 2.0 / 3)].map(\.cgColor) as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.5, 1]) {
+                cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
+            }
+        }
         return image.withRenderingMode(.alwaysOriginal)
     }
 
