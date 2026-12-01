@@ -73,6 +73,7 @@ extension InRunUpgradeKind {
         case .troopDamage: return "Troop damage"
         case .troopHP: return "Troop HP"
         case .spawnSpeed: return "Spawn speed"
+        case .fieldCap: return "Field cap"
         case .bastionHP: return "Citadel HP"
         case .bastionRegen: return "Regeneration"
         case .turretDamage: return "Crystal damage"
@@ -85,6 +86,7 @@ extension InRunUpgradeKind {
         case .troopDamage: return "bolt.fill"
         case .troopHP: return "heart.fill"
         case .spawnSpeed: return "hare.fill"
+        case .fieldCap: return "person.3.fill"
         case .bastionHP: return "building.columns.fill"
         case .bastionRegen: return "cross.case.fill"
         case .turretDamage: return "sparkle"
@@ -94,6 +96,7 @@ extension InRunUpgradeKind {
 
     func effectText(perLevel: Double) -> String {
         switch self {
+        case .fieldCap: return String(localized: "+1 troop every 2 levels")
         case .bastionRegen: return String(localized: "+\(formatDecimal(perLevel)) HP/s")
         default: return "+\(formatPercent(perLevel))"
         }

@@ -155,6 +155,17 @@
         }
       }
     },
+    "+1 troop every 2 levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 Truppe alle 2 Stufen"
+          }
+        }
+      }
+    },
     "100 damage where you tap. Scales with troop damage.": {
       "extractionState": "manual",
       "localizations": {

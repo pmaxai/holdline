@@ -43,12 +43,28 @@ final class SimulationTests: XCTestCase {
         XCTAssertLessThanOrEqual(sim.aliveTroops, sim.fieldCap)
     }
 
-    func testFieldCapComesFromTheForgeOnly() {
-        XCTAssertFalse(InRunUpgradeKind.allCases.map(\.rawValue).contains("fieldCap"))
-        XCTAssertEqual(BattleSimulation(balance: balance, setup: RunSetup(seed: 3)).fieldCap, 12)
+    func testFieldCapUpgradeEveryTwoLevels() {
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 3, workshop: {
+            var bonuses = WorkshopBonuses()
+            bonuses.startingCoins = 1_000
+            return bonuses
+        }()))
+        XCTAssertEqual(sim.fieldCap, 12)
+        sim.buy(.fieldCap)
+        XCTAssertEqual(sim.fieldCap, 12)
+        sim.buy(.fieldCap)
+        XCTAssertEqual(sim.fieldCap, 13)
+    }
+
+    func testFieldCapHasNoLimit() {
+        XCTAssertNil(balance.inRunDef(.fieldCap).maxLevel)
         var bonuses = WorkshopBonuses()
         bonuses.fieldCap = 25
-        XCTAssertEqual(BattleSimulation(balance: balance, setup: RunSetup(seed: 3, workshop: bonuses)).fieldCap, 37)
+        bonuses.startingCoins = 1_000_000_000
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 3, workshop: bonuses))
+        for _ in 0..<60 { sim.buy(.fieldCap) }
+        // 12 on the lane + 25 from the Forge + 30 bought in the battle.
+        XCTAssertEqual(sim.fieldCap, 67)
     }
 
     func testTroopsSpreadTheirFire() {

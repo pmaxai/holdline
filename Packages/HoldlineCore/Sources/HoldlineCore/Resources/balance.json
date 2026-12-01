@@ -68,6 +68,7 @@
     { "kind": "troopDamage", "effectPerLevel": 0.05 },
     { "kind": "troopHP", "effectPerLevel": 0.05 },
     { "kind": "spawnSpeed", "effectPerLevel": 0.03, "maxLevel": 50 },
+    { "kind": "fieldCap", "effectPerLevel": 1, "levelsPerStep": 2 },
     { "kind": "bastionHP", "effectPerLevel": 0.05 },
     { "kind": "bastionRegen", "effectPerLevel": 0.5 },
     { "kind": "turretDamage", "effectPerLevel": 0.08 },
