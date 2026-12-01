@@ -68,20 +68,26 @@ def scaled(*changes):
             change(b)
     return apply
 
-STRONG = lambda b: enemy_growth(b, 1.07, 1.045)
-BOSS15 = lambda b: boss(b, hp=3500)
+def enemy_scale(b, hp, damage):
+    for e in b["enemies"]:
+        if not e.get("isBoss"):
+            e["hp"] = round(e["hp"] * hp, 1)
+            e["damage"] = round(e["damage"] * damage, 1)
 
-# Round 6b: the ward makes bosses beatable at the wall, so bosses and enemy
-# growth must rise; a limit on wall attackers stretches the last stand.
+WALL6 = lambda b: bastion(b, wallAttackers=6)
+BOSS = lambda hp: (lambda b: boss(b, hp=hp))
+
+# Round 6c: keep the ward and a wall limit of 6 (last stand about 27 s) and
+# make the early waves harder, since the ward helps most there.
 VARIANTS = {
-    "r6g-a-hp107-boss3500": scaled(STRONG, BOSS15),
-    "r6h-b-boss-dmg": scaled(STRONG, lambda b: boss(b, hp=3500, damage=45)),
-    "r6i-c-hp1075": scaled(lambda b: enemy_growth(b, 1.075, 1.045), BOSS15),
-    "r6j-d-wall6": scaled(STRONG, BOSS15, lambda b: bastion(b, wallAttackers=6)),
-    "r6k-e-wall6-taken35": scaled(STRONG, BOSS15, lambda b: bastion(b, wallAttackers=6, damageTaken=0.35)),
-    "r6l-f-boss4700": scaled(STRONG, lambda b: boss(b, hp=4700)),
-    "r6m-g-bossgrowth": scaled(STRONG, lambda b: boss_growth(b, hp=1.06)),
-    "r6n-h-wall4": scaled(STRONG, BOSS15, lambda b: bastion(b, wallAttackers=4)),
+    "r6o-hp2-g106": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 2, 1.3)),
+    "r6p-hp2-g1065": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 2, 1.3), lambda b: enemy_growth(b, 1.065, 1.04)),
+    "r6q-hp25-g106": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 2.5, 1.5)),
+    "r6r-hp15-g107": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 1.5, 1.2), lambda b: enemy_growth(b, 1.07, 1.045)),
+    "r6s-hp2-g107": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 2, 1.3), lambda b: enemy_growth(b, 1.07, 1.045)),
+    "r6t-hp3-g105": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 3, 1.5), lambda b: enemy_growth(b, 1.05, 1.035)),
+    "r6u-hp2-boss4700": scaled(WALL6, BOSS(4700), lambda b: enemy_scale(b, 2, 1.3)),
+    "r6v-hp25-g1055": scaled(WALL6, BOSS(3500), lambda b: enemy_scale(b, 2.5, 1.4), lambda b: enemy_growth(b, 1.055, 1.04)),
 }
 
 def main(out):
