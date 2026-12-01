@@ -101,10 +101,21 @@ enum ShapeArt {
             detail.addLine(to: CGPoint(x: c.x, y: rect.maxY))
             return (body, detail)
         case .bow:
-            let body = UIBezierPath(ovalIn: rect.insetBy(dx: r * 0.08, dy: r * 0.08))
-            detail.addArc(withCenter: c, radius: r * 0.55, startAngle: .pi * 1.15, endAngle: .pi * 1.85, clockwise: true)
-            detail.move(to: CGPoint(x: c.x, y: c.y + r * 0.55))
-            detail.addLine(to: CGPoint(x: c.x, y: c.y - r * 0.6))
+            // A drawn bow seen from behind: a thick crescent arching up, its
+            // string below, an arrow pointing at the enemy.
+            let centre = CGPoint(x: c.x, y: c.y + r * 0.3)
+            let body = UIBezierPath()
+            body.addArc(withCenter: centre, radius: r * 0.95, startAngle: .pi, endAngle: 0, clockwise: true)
+            body.addQuadCurve(to: CGPoint(x: centre.x - r * 0.95, y: centre.y), controlPoint: CGPoint(x: centre.x, y: centre.y - r * 0.95))
+            body.close()
+            detail.move(to: CGPoint(x: centre.x - r * 0.95, y: centre.y))
+            detail.addLine(to: CGPoint(x: centre.x, y: centre.y + r * 0.5))
+            detail.addLine(to: CGPoint(x: centre.x + r * 0.95, y: centre.y))
+            detail.move(to: CGPoint(x: centre.x, y: centre.y + r * 0.5))
+            detail.addLine(to: CGPoint(x: centre.x, y: rect.minY))
+            detail.move(to: CGPoint(x: centre.x - r * 0.22, y: rect.minY + r * 0.25))
+            detail.addLine(to: CGPoint(x: centre.x, y: rect.minY))
+            detail.addLine(to: CGPoint(x: centre.x + r * 0.22, y: rect.minY + r * 0.25))
             return (body, detail)
         case .shield:
             let body = UIBezierPath()

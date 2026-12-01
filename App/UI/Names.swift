@@ -130,7 +130,7 @@ extension WorkshopKind {
         case .attackSpeed: return "speedometer"
         case .archerRange: return "scope"
         case .critChance: return "sparkles"
-        case .turretDamage: return "dot.scope"
+        case .turretDamage: return "sparkle"
         case .troopHP: return "heart.fill"
         case .bastionHP: return "building.columns.fill"
         case .bastionRegen: return "cross.case.fill"
@@ -196,9 +196,9 @@ extension ResearchKind {
 
     var symbol: String {
         switch self {
-        case .unlockArchers: return "circle.fill"
+        case .unlockArchers: return "figure.archery"
         case .rally: return "flag.fill"
-        case .unlockShields: return "square.fill"
+        case .unlockShields: return "shield.fill"
         case .barrage: return "sparkles"
         case .gameSpeed2x: return "forward.fill"
         case .autoCast: return "wand.and.stars"
