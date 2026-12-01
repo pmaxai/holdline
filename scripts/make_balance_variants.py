@@ -81,16 +81,12 @@ HP2 = lambda b: enemy_scale(b, 2, 1.3)
 
 HP25 = lambda b: enemy_scale(b, 2.5, 1.5)
 
-# Round 6e: around r6z (enemies 2.5× HP, 1.5× damage; boss 3500 HP, 50
-# damage; wall limit 6), which sits on the edge of the band for session 1
-# and day 1. A sturdier boss gates the early waves a little more.
+# Round 6 result (shipped in balance version 4): enemies 2.5× HP and 1.5×
+# damage, boss 4500 HP / 50 damage, wall limit 5. Session 1 14, day 1 24,
+# day 3 34, day 7 45; last stand about 36 s, 4.7 ward holds per run.
 VARIANTS = {
-    "r7a-boss4500": scaled(WALL6, HP25, lambda b: boss(b, hp=4500, damage=50)),
-    "r7b-boss4000": scaled(WALL6, HP25, lambda b: boss(b, hp=4000, damage=50)),
-    "r7c-hp225-boss4500": scaled(WALL6, lambda b: enemy_scale(b, 2.25, 1.4), lambda b: boss(b, hp=4500, damage=50)),
-    "r7d-boss4500-wall5": scaled(lambda b: bastion(b, wallAttackers=5), HP25, lambda b: boss(b, hp=4500, damage=50)),
-    "r7e-boss4500-growth104": scaled(WALL6, HP25, lambda b: boss(b, hp=4500, damage=50), lambda b: boss_growth(b, hp=1.04)),
-    "r7f-boss5500": scaled(WALL6, HP25, lambda b: boss(b, hp=5500, damage=50)),
+    "r7-shipped": lambda b: None,
+    "r7-no-ward": no_ward,
 }
 
 def main(out):

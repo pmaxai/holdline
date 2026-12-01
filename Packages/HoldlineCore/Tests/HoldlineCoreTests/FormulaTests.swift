@@ -45,10 +45,11 @@ final class FormulaTests: XCTestCase {
 
     func testEnemyScaling() {
         let drone = balance.enemyDef(.drone)
-        XCTAssertEqual(Formulas.enemyHP(drone, wave: 1, battlefield: 1, balance: balance), 30, accuracy: 0.0001)
-        XCTAssertEqual(Formulas.enemyHP(drone, wave: 11, battlefield: 1, balance: balance), 30 * pow(balance.waves.hpGrowth, 10), accuracy: 0.0001)
-        XCTAssertEqual(Formulas.enemyHP(drone, wave: 1, battlefield: 2, balance: balance), 120, accuracy: 0.0001)
-        XCTAssertEqual(Formulas.enemyDamage(drone, wave: 3, battlefield: 1, balance: balance), 4 * pow(balance.waves.damageGrowth, 2), accuracy: 0.0001)
+        XCTAssertEqual(drone.hp, 75)
+        XCTAssertEqual(Formulas.enemyHP(drone, wave: 1, battlefield: 1, balance: balance), 75, accuracy: 0.0001)
+        XCTAssertEqual(Formulas.enemyHP(drone, wave: 11, battlefield: 1, balance: balance), 75 * pow(balance.waves.hpGrowth, 10), accuracy: 0.0001)
+        XCTAssertEqual(Formulas.enemyHP(drone, wave: 1, battlefield: 2, balance: balance), 300, accuracy: 0.0001)
+        XCTAssertEqual(Formulas.enemyDamage(drone, wave: 3, battlefield: 1, balance: balance), 6 * pow(balance.waves.damageGrowth, 2), accuracy: 0.0001)
         XCTAssertEqual(Formulas.enemyCoins(drone, wave: 2, balance: balance), 1.04, accuracy: 0.0001)
     }
 

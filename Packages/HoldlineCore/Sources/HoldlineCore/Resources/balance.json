@@ -22,7 +22,8 @@
     "wardRange": 270,
     "wardDamageBonus": 0.5,
     "wardDamageReduction": 0.35,
-    "wardSpawnSpeed": 1
+    "wardSpawnSpeed": 1,
+    "wallAttackers": 5
   },
   "troops": [
     { "kind": "pikeman", "hp": 40, "damage": 6, "attackInterval": 1.0, "range": 20, "speed": 60, "spawnInterval": 3, "enabled": true },
@@ -32,12 +33,12 @@
     { "kind": "sapper", "hp": 50, "damage": 8, "attackInterval": 2.0, "range": 120, "speed": 45, "spawnInterval": 12, "splashRadius": 40, "enabled": false }
   ],
   "enemies": [
-    { "kind": "drone", "hp": 30, "damage": 4, "attackInterval": 1.0, "range": 20, "speed": 55, "coins": 1, "firstWave": 1, "enabled": true },
-    { "kind": "brute", "hp": 150, "damage": 10, "attackInterval": 1.5, "range": 20, "speed": 30, "coins": 4, "firstWave": 5, "enabled": true },
-    { "kind": "shooter", "hp": 25, "damage": 6, "attackInterval": 1.5, "range": 160, "speed": 45, "coins": 2, "firstWave": 8, "enabled": true },
-    { "kind": "monolith", "hp": 2350, "damage": 30, "attackInterval": 2.0, "range": 30, "speed": 20, "coins": 50, "firstWave": 10, "isBoss": true, "enabled": true },
-    { "kind": "swarm", "hp": 8, "damage": 2, "attackInterval": 0.8, "range": 15, "speed": 90, "coins": 1, "firstWave": 12, "groupSize": 5, "enabled": false },
-    { "kind": "breaker", "hp": 60, "damage": 25, "attackInterval": 2.0, "range": 20, "speed": 70, "coins": 5, "firstWave": 20, "ignoresTroops": true, "enabled": false }
+    { "kind": "drone", "hp": 75, "damage": 6, "attackInterval": 1.0, "range": 20, "speed": 55, "coins": 1, "firstWave": 1, "enabled": true },
+    { "kind": "brute", "hp": 375, "damage": 15, "attackInterval": 1.5, "range": 20, "speed": 30, "coins": 4, "firstWave": 5, "enabled": true },
+    { "kind": "shooter", "hp": 62.5, "damage": 9, "attackInterval": 1.5, "range": 160, "speed": 45, "coins": 2, "firstWave": 8, "enabled": true },
+    { "kind": "monolith", "hp": 4500, "damage": 50, "attackInterval": 2.0, "range": 30, "speed": 20, "coins": 50, "firstWave": 10, "isBoss": true, "enabled": true },
+    { "kind": "swarm", "hp": 20, "damage": 3, "attackInterval": 0.8, "range": 15, "speed": 90, "coins": 1, "firstWave": 12, "groupSize": 5, "enabled": false },
+    { "kind": "breaker", "hp": 150, "damage": 37.5, "attackInterval": 2.0, "range": 20, "speed": 70, "coins": 5, "firstWave": 20, "ignoresTroops": true, "enabled": false }
   ],
   "waves": {
     "duration": 25,

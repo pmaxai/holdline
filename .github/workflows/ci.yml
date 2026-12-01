@@ -38,6 +38,8 @@ jobs:
     name: iOS app (${{ matrix.label }})
     runs-on: macos-26
     timeout-minutes: 60
+    # The iPhone SE run only checks the smallest screen; it never blocks CI.
+    continue-on-error: ${{ matrix.optional == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -52,6 +54,11 @@ jobs:
           - label: ipad-13
             device_type: com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB
             size: 2064x2752
+          # The smallest supported iPhone (375 pt wide), for layout checks.
+          - label: iphone-se
+            device_type: com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation
+            size: 750x1334
+            optional: true
     steps:
       - uses: actions/checkout@v4
 
