@@ -84,8 +84,9 @@ HP25 = lambda b: enemy_scale(b, 2.5, 1.5)
 # Round 6 result (balance version 4): enemies 2.5x HP and 1.5x damage, boss
 # 4500 HP / 50 damage, wall limit 5. Session 1 14, day 1 24, day 3 34, day 7 45.
 #
-# Round 8: the in-battle field cap is back, now without a level limit.
-# How much tougher must enemies get to keep the pacing?
+# Round 8: the in-battle field cap is back, now without a level limit. The
+# pacing barely moves (active: session 1 14, day 1 24, day 3 35, day 7 46),
+# so the version 4 numbers stay.
 VARIANTS = {
     "r8a-as-is": lambda b: None,
     "r8b-hp112": lambda b: enemy_scale(b, 1.12, 1.07),
