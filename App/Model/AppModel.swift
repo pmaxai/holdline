@@ -217,7 +217,8 @@ final class AppModel {
             }
         }
         store.onEntitlements = { [weak self] owned in
-            guard let self else { return }
+            // The demo save owns its offers; a simulator has no purchases to check.
+            guard let self, self.demo?.ownsOffers != true else { return }
             let hadStarter = self.meta.save.starterPackGranted
             let hadCharter = self.meta.save.ownsCharter
             self.meta.applyEntitlements(owned)

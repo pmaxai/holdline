@@ -40,6 +40,7 @@ DE = {
  "Battle": "Kampf",
  "Battle for %lld minutes": "Kämpfe %lld Minuten",
  "Battle in progress": "Kampf läuft",
+ "Already bought": "Bereits gekauft",
  "+1 troop every 2 levels": "+1 Truppe alle 2 Stufen",
  "Battlefield": "Schlachtfeld",
  "Best %lld": "Rekord %lld",
