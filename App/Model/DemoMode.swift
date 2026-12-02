@@ -14,6 +14,8 @@ struct DemoMode {
     var reviewPrices = false
     /// Scroll the Store to this section when it appears ("gems").
     var storeAnchor: String?
+    /// The Starter Pack and the Charter are already bought.
+    var ownsOffers = false
     var seed: UInt64 = 2026
     var startWave = 19
     var prewarmSeconds = 40.0
@@ -31,6 +33,7 @@ struct DemoMode {
         case "iap-gems": return DemoMode(tab: .store, reviewPrices: true, storeAnchor: "gems")
         case "iap-starter": return DemoMode(tab: .store, sheet: .starterPack, reviewPrices: true)
         case "iap-charter": return DemoMode(tab: .store, sheet: .charter, reviewPrices: true)
+        case "iap-bought": return DemoMode(tab: .store, reviewPrices: true, ownsOffers: true)
         default: return DemoMode(tab: .battle)
         }
     }
@@ -61,6 +64,11 @@ struct DemoMode {
         save.tutorial = .done
         save.askedForNotifications = true
         save.askedForGameCenter = true
+        if ownsOffers {
+            save.ownsStarterPack = true
+            save.starterPackGranted = true
+            save.ownsCharter = true
+        }
         save.starterPackOffered = true
         save.charterOffered = true
         save.gameSpeed = 2

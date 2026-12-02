@@ -25,12 +25,11 @@ struct StoreView: View {
                         .padding(.horizontal, 20)
                 }
 
+                // Both one-time offers stay listed; bought ones move below the
+                // others and say so instead of showing a price.
                 VStack(spacing: 10) {
-                    if !meta.save.ownsStarterPack {
-                        OfferCard(productID: StoreService.starterPackID)
-                    }
-                    if !meta.save.ownsCharter {
-                        OfferCard(productID: StoreService.charterID)
+                    ForEach(offerOrder(meta.save), id: \.self) { id in
+                        OfferCard(productID: id)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -163,12 +162,25 @@ private struct GemPackCard: View {
 }
 
 /// Starter Pack and Commander's Charter, in the store and as one-time pop-ups.
+extension StoreView {
+    /// The one-time offers, the ones still to buy first.
+    func offerOrder(_ save: SaveData) -> [String] {
+        let offers = [StoreService.starterPackID, StoreService.charterID]
+        return offers.filter { !owns($0, save) } + offers.filter { owns($0, save) }
+    }
+
+    private func owns(_ id: String, _ save: SaveData) -> Bool {
+        id == StoreService.charterID ? save.ownsCharter : save.ownsStarterPack
+    }
+}
+
 struct OfferCard: View {
     @Environment(AppModel.self) var model
     let productID: String
 
     var body: some View {
         let isCharter = productID == StoreService.charterID
+        let owned = isCharter ? model.meta.save.ownsCharter : model.meta.save.ownsStarterPack
         let def = model.balance.productDef(productID)
         let price = model.store.price(productID)
         VStack(alignment: .leading, spacing: 10) {
@@ -194,17 +206,30 @@ struct OfferCard: View {
                     bullet("paintpalette.fill", "The Vanguard skin, only in this pack")
                 }
             }
-            Button {
-                Task { await model.buy(productID) }
-            } label: {
-                Text(verbatim: price ?? "–")
+            if owned {
+                Label("Already bought", systemImage: "checkmark.seal.fill")
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.teal)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Theme.teal.opacity(0.5), lineWidth: 1.5)
+                    )
+                    .accessibilityElement(children: .combine)
+            } else {
+                Button {
+                    Task { await model.buy(productID) }
+                } label: {
+                    Text(verbatim: price ?? "–")
+                }
+                .buttonStyle(PrimaryButtonStyle(color: isCharter ? Theme.coins : Theme.gems))
+                .disabled(price == nil || model.store.purchasing != nil)
+                .accessibilityLabel(Text("Buy for \(price ?? "")"))
             }
-            .buttonStyle(PrimaryButtonStyle(color: isCharter ? Theme.coins : Theme.gems))
-            .disabled(price == nil || model.store.purchasing != nil)
-            .accessibilityLabel(Text("Buy for \(price ?? "")"))
         }
         .padding(16)
-        .panel(highlighted: true)
+        .panel(highlighted: !owned)
     }
 
     private func bullet(_ symbol: String, _ text: LocalizedStringKey) -> some View {
