@@ -23,6 +23,10 @@ jobs:
         working-directory: Packages/HoldlineCore
     steps:
       - uses: actions/checkout@v4
+      # Released apps download docs/balance.json (GitHub Pages) and use it when
+      # its version is at least their own, so it must match the bundled file.
+      - name: Remote balance file matches the bundled one
+        run: cmp ../../docs/balance.json Sources/HoldlineCore/Resources/balance.json
       - name: Build
         run: swift build -c release
       - name: Unit tests

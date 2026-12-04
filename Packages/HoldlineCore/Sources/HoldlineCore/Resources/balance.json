@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 4,
+  "version": 5,
   "lane": {
     "length": 1000,
     "ticksPerSecond": 30,
@@ -84,7 +84,7 @@
     { "kind": "bastionHP", "group": "defense", "effectPerLevel": 0.04, "baseCost": 25, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
     { "kind": "bastionRegen", "group": "defense", "effectPerLevel": 0.3, "baseCost": 38, "growth": 1.11, "maxLevel": 60, "capBonusApplies": true },
     { "kind": "shieldBlock", "group": "defense", "effectPerLevel": 0.01, "baseCost": 51, "growth": 1.13, "maxLevel": 30, "capBonusApplies": true },
-    { "kind": "fieldCap", "group": "defense", "effectPerLevel": 1, "baseCost": 150, "growth": 1.25, "maxLevel": 25, "capBonusApplies": false },
+    { "kind": "fieldCap", "group": "defense", "effectPerLevel": 1, "baseCost": 150, "growth": 1.25, "maxLevel": 25, "capBonusApplies": true },
     { "kind": "coinsPerKill", "group": "economy", "effectPerLevel": 0.03, "baseCost": 32, "growth": 1.1, "maxLevel": 100, "capBonusApplies": true },
     { "kind": "scrapPerRun", "group": "economy", "effectPerLevel": 0.02, "baseCost": 54, "growth": 1.11, "maxLevel": 100, "capBonusApplies": true },
     { "kind": "startingCoins", "group": "economy", "effectPerLevel": 10, "baseCost": 36, "growth": 1.11, "maxLevel": 50, "capBonusApplies": true },
@@ -179,13 +179,13 @@
     { "id": "comet", "price": 600, "palette": ["#F0F9FF", "#38BDF8", "#2DD4BF"], "outline": false, "trail": true, "bastion": 2 }
   ],
   "products": [
-    { "id": "holdline.gems.pouch", "type": "consumable", "gems": 100 },
-    { "id": "holdline.gems.bag", "type": "consumable", "gems": 550 },
-    { "id": "holdline.gems.chest", "type": "consumable", "gems": 1200 },
-    { "id": "holdline.gems.crate", "type": "consumable", "gems": 2600 },
-    { "id": "holdline.gems.trove", "type": "consumable", "gems": 7000 },
-    { "id": "holdline.gems.vault", "type": "consumable", "gems": 15000 },
-    { "id": "holdline.starterpack", "type": "nonConsumable", "gems": 600, "scrap": 2000, "skin": "vanguard" },
+    { "id": "holdline.gems.pouch", "type": "consumable", "gems": 1000 },
+    { "id": "holdline.gems.bag", "type": "consumable", "gems": 5500 },
+    { "id": "holdline.gems.chest", "type": "consumable", "gems": 12000 },
+    { "id": "holdline.gems.crate", "type": "consumable", "gems": 26000 },
+    { "id": "holdline.gems.trove", "type": "consumable", "gems": 70000 },
+    { "id": "holdline.gems.vault", "type": "consumable", "gems": 150000 },
+    { "id": "holdline.starterpack", "type": "nonConsumable", "gems": 6000, "scrap": 20000, "skin": "vanguard" },
     { "id": "holdline.charter", "type": "nonConsumable", "charter": true }
   ],
   "battlefields": [

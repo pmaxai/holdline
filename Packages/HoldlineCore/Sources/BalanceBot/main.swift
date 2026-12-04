@@ -40,7 +40,8 @@ let profiles: [Profile] = [
     Profile(name: "spender", sessionHours: [8, 12.5, 18, 21.5], firstSessionMinutes: 12, sessionMinutes: 10,
             decisionInterval: 2, usesAbilities: true, buysStarterPack: true, buysCharter: true,
             speedsUpResearch: true, revives: true, buysResearchSlot: true,
-            gemsBoughtPerDay: 550, buysWorkshopWithGems: true, maxSpeedUpGems: 2_000),
+            // One Gem bag ($4.99) a day.
+            gemsBoughtPerDay: 5_500, buysWorkshopWithGems: true, maxSpeedUpGems: 20_000),
 ]
 
 struct Target {

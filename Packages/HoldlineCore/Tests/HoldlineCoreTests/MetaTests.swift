@@ -270,7 +270,7 @@ final class MetaTests: XCTestCase {
         var meta = makeMeta()
         XCTAssertTrue(meta.applyConsumable(productID: "holdline.gems.bag", transactionID: 1001))
         XCTAssertFalse(meta.applyConsumable(productID: "holdline.gems.bag", transactionID: 1001))
-        XCTAssertEqual(meta.save.gems, 550)
+        XCTAssertEqual(meta.save.gems, 5_500)
         XCTAssertFalse(meta.applyConsumable(productID: "holdline.charter", transactionID: 1002))
         XCTAssertFalse(meta.applyConsumable(productID: "unknown", transactionID: 1003))
     }
@@ -279,10 +279,25 @@ final class MetaTests: XCTestCase {
         var meta = makeMeta()
         meta.applyEntitlements(["holdline.starterpack"])
         meta.applyEntitlements(["holdline.starterpack"])
-        XCTAssertEqual(meta.save.gems, 600)
-        XCTAssertEqual(meta.save.scrap, 2_000)
+        XCTAssertEqual(meta.save.gems, 6_000)
+        XCTAssertEqual(meta.save.scrap, 20_000)
         XCTAssertTrue(meta.save.skinsOwned.contains("vanguard"))
         XCTAssertFalse(meta.save.ownsCharter)
+    }
+
+    func testGemPacksMatchTheStore() {
+        let gems = ["holdline.gems.pouch", "holdline.gems.bag", "holdline.gems.chest", "holdline.gems.crate", "holdline.gems.trove", "holdline.gems.vault"].map { balance.productDef($0)?.gems }
+        XCTAssertEqual(gems, [1_000, 5_500, 12_000, 26_000, 70_000, 150_000])
+    }
+
+    func testForgeCapsRaiseFieldCapWithoutLimit() {
+        var meta = makeMeta()
+        XCTAssertEqual(meta.workshopMaxLevel(.fieldCap), 25)
+        meta.save.researchLevels[.workshopCaps] = 3
+        XCTAssertEqual(meta.workshopMaxLevel(.fieldCap), 55)
+        meta.save.researchLevels[.workshopCaps] = 40
+        XCTAssertEqual(meta.workshopMaxLevel(.fieldCap), 425)
+        XCTAssertNil(balance.researchDef(.workshopCaps).maxLevel)
     }
 
     func testCharterRevokedWhenEntitlementDisappears() {
