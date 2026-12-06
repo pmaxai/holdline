@@ -300,6 +300,77 @@ final class MetaTests: XCTestCase {
         XCTAssertNil(balance.researchDef(.workshopCaps).maxLevel)
     }
 
+    func testAscensionNeedsTheUnlockWave() throws {
+        var meta = makeMeta()
+        let unlock = try XCTUnwrap(meta.ascensionUnlockWave)
+        meta.save.bestWave = [1: unlock - 1]
+        XCTAssertFalse(meta.canAscend)
+        XCTAssertEqual(meta.ascend(now: Date()), 0)
+        meta.save.bestWave = [1: unlock]
+        XCTAssertEqual(meta.aetherForAscension, Int(try XCTUnwrap(balance.ascension).aetherBase))
+        meta.save.bestWave = [1: unlock * 2]
+        XCTAssertEqual(meta.aetherForAscension, Int(balance.ascension!.aetherBase * pow(2, balance.ascension!.aetherExponent)))
+    }
+
+    func testAscensionResetsProgressAndKeepsPurchases() {
+        var meta = makeMeta()
+        meta.save.bestWave = [1: 120]
+        meta.save.scrap = 50_000
+        meta.save.gems = 1_234
+        meta.save.workshop[.troopDamage] = 40
+        meta.save.researchDone = [.unlockArchers, .gameSpeed2x]
+        meta.save.researchLevels[.workshopCaps] = 3
+        meta.save.ownsCharter = true
+        meta.save.skinsOwned.insert("vanguard")
+        meta.save.milestonesClaimed[1] = 120
+        let gained = meta.ascend(now: Date())
+        XCTAssertGreaterThan(gained, 0)
+        XCTAssertEqual(meta.save.aether, gained)
+        XCTAssertEqual(meta.save.ascensions, 1)
+        XCTAssertEqual(meta.save.allTimeBestWave, 120)
+        XCTAssertEqual(meta.bestWaveAnywhere, 0)
+        XCTAssertEqual(meta.save.scrap, 0)
+        XCTAssertTrue(meta.save.workshop.isEmpty)
+        XCTAssertTrue(meta.save.researchDone.isEmpty)
+        XCTAssertEqual(meta.researchLevel(.workshopCaps), 0)
+        XCTAssertEqual(meta.save.gems, 1_234)
+        XCTAssertTrue(meta.save.ownsCharter)
+        XCTAssertTrue(meta.save.skinsOwned.contains("vanguard"))
+        XCTAssertEqual(meta.save.milestonesClaimed[1], 120)
+        XCTAssertFalse(meta.canAscend)
+    }
+
+    func testAetherUpgradesApply() throws {
+        var meta = makeMeta()
+        meta.save.aether = 1_000
+        let baseDuration = meta.researchDuration(.unlockArchers)
+        let basePreview = meta.scrapPreview(wave: 50)
+        XCTAssertEqual(meta.aetherCost(.army), 1)
+        XCTAssertTrue(meta.buyAether(.army))
+        XCTAssertTrue(meta.buyAether(.essence))
+        XCTAssertTrue(meta.buyAether(.citadel))
+        XCTAssertTrue(meta.buyAether(.research))
+        let army = try XCTUnwrap(balance.aetherDef(.army)).effectPerLevel
+        XCTAssertEqual(meta.workshopBonuses.armyPower, army, accuracy: 1e-9)
+        XCTAssertEqual(meta.workshopBonuses.citadelPower, balance.aetherDef(.citadel)!.effectPerLevel, accuracy: 1e-9)
+        XCTAssertLessThan(meta.researchDuration(.unlockArchers), baseDuration)
+        XCTAssertGreaterThan(meta.scrapPreview(wave: 50), basePreview)
+        let spent = 1_000 - meta.save.aether
+        XCTAssertEqual(spent, 1 + 1 + 1 + 2)
+    }
+
+    func testAscensionSurvivesSaveRoundTrip() throws {
+        var meta = makeMeta()
+        meta.save.bestWave = [1: 100]
+        meta.ascend(now: Date())
+        meta.buyAether(.army)
+        let decoded = try SaveCoding.decode(SaveCoding.encode(meta.save))
+        XCTAssertEqual(decoded.ascensions, 1)
+        XCTAssertEqual(decoded.aether, meta.save.aether)
+        XCTAssertEqual(decoded.aetherUpgrades[.army], 1)
+        XCTAssertEqual(decoded.allTimeBestWave, 100)
+    }
+
     func testCharterRevokedWhenEntitlementDisappears() {
         var meta = makeMeta()
         meta.applyEntitlements(["holdline.charter"])

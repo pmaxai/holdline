@@ -83,6 +83,52 @@ final class SimulationTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(mostTargets, 3, "troops should not all shoot the same enemy")
     }
 
+    func testEnemiesSpreadTheirAttacks() {
+        var bonuses = WorkshopBonuses()
+        bonuses.fieldCap = 20
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 9, troops: [.pikeman, .shield], workshop: bonuses, startWave: 30))
+        sim.emitsDetailedEvents = false
+        var mostTargets = 0
+        for _ in 0..<(30 * 120) where sim.state == .running {
+            sim.step()
+            sim.discardEvents()
+            let targets = Set(sim.units.filter { $0.alive && $0.side == .enemy && $0.attacking && $0.targetID >= 0 }.map(\.targetID))
+            mostTargets = max(mostTargets, targets.count)
+        }
+        XCTAssertGreaterThanOrEqual(mostTargets, 3, "a crowd should attack several troops, not one")
+    }
+
+    func testFieldLimitMergesEnemiesIntoElites() throws {
+        let limit = try XCTUnwrap(balance.waves.maxEnemiesOnField)
+        // An unbreakable Citadel and a lone pikeman at wave 90: enemies pile
+        // up far beyond the limit.
+        var tuned = balance
+        tuned.bastion.hp = 1e15
+        let sim = BattleSimulation(balance: tuned, setup: RunSetup(seed: 4, troops: [.pikeman], startWave: 90))
+        sim.emitsDetailedEvents = false
+        var peak = 0
+        var elites = 0
+        for _ in 0..<(30 * 600) where sim.state == .running {
+            sim.step()
+            sim.discardEvents()
+            peak = max(peak, sim.aliveEnemies)
+            elites = max(elites, sim.units.filter { $0.alive && $0.merges > 0 }.count)
+        }
+        XCTAssertLessThanOrEqual(peak, limit + 10)
+        XCTAssertGreaterThan(elites, 0)
+    }
+
+    func testEnemiesGrowFasterAfterTheLateWave() throws {
+        let lateWave = try XCTUnwrap(balance.waves.lateWave)
+        let late = try XCTUnwrap(balance.waves.lateHpGrowth)
+        let drone = balance.enemyDef(.drone)
+        let atLate = Formulas.enemyHP(drone, wave: lateWave, battlefield: 1, balance: balance)
+        let after = Formulas.enemyHP(drone, wave: lateWave + 10, battlefield: 1, balance: balance)
+        XCTAssertEqual(after / atLate, pow(late, 10), accuracy: 1e-6)
+        let before = Formulas.enemyHP(drone, wave: lateWave - 10, battlefield: 1, balance: balance)
+        XCTAssertEqual(atLate / before, pow(balance.waves.hpGrowth, 10), accuracy: 1e-6)
+    }
+
     func testCitadelWardBuysTime() {
         var plain = balance
         plain.bastion.wardRangeValue = nil

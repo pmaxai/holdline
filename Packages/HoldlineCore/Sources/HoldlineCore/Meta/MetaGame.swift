@@ -263,6 +263,8 @@ public struct MetaGame: Sendable {
         bonuses.startingCoins = effect(.startingCoins)
         bonuses.offlineRate = effect(.offlineRate)
         bonuses.bossBounty = effect(.bossBounty)
+        bonuses.armyPower = aetherEffect(.army)
+        bonuses.citadelPower = aetherEffect(.citadel)
         return bonuses
     }
 
@@ -300,7 +302,7 @@ public struct MetaGame: Sendable {
     }
 
     public func researchDuration(_ kind: ResearchKind) -> Double {
-        Formulas.researchTime(balance.researchDef(kind), level: researchLevel(kind))
+        Formulas.researchTime(balance.researchDef(kind), level: researchLevel(kind)) / (1 + aetherEffect(.research))
     }
 
     public var bestWaveAnywhere: Int { save.bestWave.values.max() ?? 0 }
@@ -437,9 +439,12 @@ public struct MetaGame: Sendable {
             battlefield: save.currentBattlefield,
             scrapBonus: workshopBonuses.scrapPerRun,
             balance: balance
-        )
-        return save.overclockNextRun ? base * 2 : base
+        ) * essenceMultiplier
+        return (save.overclockNextRun ? base * 2 : base).rounded(.down)
     }
+
+    /// Essence from runs, multiplied by the Aether Essence upgrade.
+    public var essenceMultiplier: Double { 1 + aetherEffect(.essence) }
 
     /// Pays out a finished run and updates records, milestones and missions.
     @discardableResult
@@ -451,6 +456,7 @@ public struct MetaGame: Sendable {
             scrapBonus: workshopBonuses.scrapPerRun,
             balance: balance
         )
+        scrap = (scrap * essenceMultiplier).rounded(.down)
         let overclocked = save.overclockNextRun
         if overclocked { scrap *= 2 }
         save.overclockNextRun = false
@@ -479,6 +485,7 @@ public struct MetaGame: Sendable {
 
         let previousBest = save.bestWave[field] ?? 0
         if result.wave > previousBest { save.bestWave[field] = result.wave }
+        save.allTimeBestWave = max(save.allTimeBestWave, result.wave)
         save.runsPlayed += 1
         save.totalKills += result.stats.kills
         save.recentRuns.append(RunRecord(
@@ -728,5 +735,70 @@ public struct MetaGame: Sendable {
 
     public var equippedSkin: SkinDef {
         balance.skinDef(save.equippedSkin) ?? balance.skinDef(SkinDef.defaultID)!
+    }
+
+    // MARK: - Ascension
+
+    /// The wave from which the player may ascend, nil while Ascension is off.
+    public var ascensionUnlockWave: Int? { balance.ascension?.unlockWave }
+
+    /// Aether that ascending now would give: it grows with the best wave
+    /// since the last Ascension. Zero before the unlock wave.
+    public var aetherForAscension: Int {
+        guard let config = balance.ascension, bestWaveAnywhere >= config.unlockWave else { return 0 }
+        return Formulas.aether(forWave: bestWaveAnywhere, config: config)
+    }
+
+    public var canAscend: Bool { aetherForAscension > 0 }
+
+    public func aetherLevel(_ kind: AetherKind) -> Int { save.aetherUpgrades[kind] ?? 0 }
+
+    /// The upgrade's total effect, e.g. 0.3 for +30%.
+    public func aetherEffect(_ kind: AetherKind) -> Double {
+        guard let def = balance.aetherDef(kind) else { return 0 }
+        return Double(aetherLevel(kind)) * def.effectPerLevel
+    }
+
+    /// Aether for the next level, nil while Ascension is off.
+    public func aetherCost(_ kind: AetherKind) -> Int? {
+        guard let def = balance.aetherDef(kind) else { return nil }
+        return Int((def.baseCost * pow(def.growth, Double(aetherLevel(kind)))).rounded(.up))
+    }
+
+    public func canBuyAether(_ kind: AetherKind) -> Bool {
+        guard let cost = aetherCost(kind) else { return false }
+        return save.aether >= cost
+    }
+
+    @discardableResult
+    public mutating func buyAether(_ kind: AetherKind) -> Bool {
+        guard let cost = aetherCost(kind), save.aether >= cost else { return false }
+        save.aether -= cost
+        save.aetherUpgrades[kind, default: 0] += 1
+        return true
+    }
+
+    /// Starts over for Aether: waves, Forge levels, Essence and Arcanum
+    /// research reset. Gems, purchases, skins, missions, milestones, Aether
+    /// and its upgrades stay. Returns the Aether gained (0 if not allowed).
+    @discardableResult
+    public mutating func ascend(now: Date) -> Int {
+        let gained = aetherForAscension
+        guard gained > 0 else { return 0 }
+        save.allTimeBestWave = max(save.allTimeBestWave, bestWaveAnywhere)
+        save.aether += gained
+        save.lifetimeAether += gained
+        save.ascensions += 1
+        save.scrap = 0
+        save.workshop = [:]
+        save.researchDone = []
+        save.researchLevels = [:]
+        save.researchJobs = []
+        save.bestWave = [:]
+        save.currentBattlefield = 1
+        save.recentRuns = []
+        save.abandonedRun = nil
+        save.lastActiveAt = trusted(now)
+        return gained
     }
 }

@@ -98,11 +98,11 @@ public final class BattleSimulation {
     }
 
     public var troopDamageMultiplier: Double {
-        (1 + workshop.troopDamage) * (1 + effect(.troopDamage))
+        (1 + workshop.troopDamage) * (1 + effect(.troopDamage)) * (1 + workshop.armyPower)
     }
 
     public var troopHPMultiplier: Double {
-        (1 + workshop.troopHP) * (1 + effect(.troopHP))
+        (1 + workshop.troopHP) * (1 + effect(.troopHP)) * (1 + workshop.armyPower)
     }
 
     public var attackSpeedMultiplier: Double {
@@ -122,7 +122,7 @@ public final class BattleSimulation {
     }
 
     public var turretDamage: Double {
-        balance.bastion.turretDamage * (1 + workshop.turretDamage) * (1 + effect(.turretDamage))
+        balance.bastion.turretDamage * (1 + workshop.turretDamage) * (1 + effect(.turretDamage)) * (1 + workshop.citadelPower)
     }
 
     public var coinMultiplier: Double {
@@ -130,7 +130,7 @@ public final class BattleSimulation {
     }
 
     private func computedBastionMax() -> Double {
-        balance.bastion.hp * (1 + workshop.bastionHP) * (1 + effect(.bastionHP))
+        balance.bastion.hp * (1 + workshop.bastionHP) * (1 + effect(.bastionHP)) * (1 + workshop.citadelPower)
     }
 
     private func refreshBastionCap() {
@@ -365,6 +365,17 @@ public final class BattleSimulation {
         let hp = Formulas.enemyHP(def, wave: wave, battlefield: setup.battlefield, balance: balance)
         let damage = Formulas.enemyDamage(def, wave: wave, battlefield: setup.battlefield, balance: balance)
         let coins = Formulas.enemyCoins(def, wave: wave, balance: balance)
+        if !(def.isBoss ?? false), let limit = balance.waves.maxEnemiesOnField,
+           aliveEnemies + group > limit, let elite = rearmostEnemy(of: kind) {
+            // The field is full: the newcomers join an enemy at the back.
+            let count = Double(group)
+            units[elite].hp += hp * count
+            units[elite].maxHP += hp * count
+            units[elite].damage += damage * count
+            units[elite].coins += coins * count
+            units[elite].merges += group
+            return
+        }
         for member in 0..<group {
             let id = nextID
             nextID += 1
@@ -397,6 +408,14 @@ public final class BattleSimulation {
             events.append(.spawned(id: id, type: .enemy(kind)))
             if unit.isBoss { events.append(.bossSpawned(id: id)) }
         }
+    }
+
+    /// The alive non-boss enemy of `kind` farthest from the Citadel.
+    private func rearmostEnemy(of kind: EnemyKind) -> Int? {
+        for index in enemyOrder.reversed() where units[index].alive && !units[index].isBoss {
+            if case .enemy(kind) = units[index].type { return index }
+        }
+        return nil
     }
 
     private func spawnTroop(_ kind: TroopKind) {
@@ -683,6 +702,11 @@ public final class BattleSimulation {
             guard units[index].alive else { continue }
             if units[index].cooldown > 0 { units[index].cooldown -= dt }
 
+            let pos = units[index].pos
+            let range = units[index].range
+            // The nearest troop ahead blocks the way; the one to attack is the
+            // closest in range counting the sideways offset, so a crowd spreads
+            // its blows instead of all hitting the same troop.
             var target: Int?
             if !units[index].ignoresTroops {
                 var k = troopPointer
@@ -693,18 +717,31 @@ public final class BattleSimulation {
                         k += 1
                         continue
                     }
-                    if units[candidate].pos <= units[index].pos + 1 {
-                        target = candidate
-                        break
-                    }
+                    if units[candidate].pos <= pos + 1 { break }
                     k += 1
+                }
+                if k < troopOrder.count {
+                    target = troopOrder[k]
+                    var bestScore = Double.infinity
+                    let lateral = units[index].lateral
+                    while k < troopOrder.count {
+                        let candidate = troopOrder[k]
+                        k += 1
+                        guard units[candidate].alive else { continue }
+                        let distance = pos - units[candidate].pos
+                        if distance > range { break }
+                        let score = distance + abs(units[candidate].lateral - lateral) * Self.lateralSpan
+                        if score < bestScore {
+                            bestScore = score
+                            target = candidate
+                        }
+                    }
                 }
             }
 
-            let pos = units[index].pos
-            let range = units[index].range
             if let target, pos - units[target].pos <= range {
                 units[index].attacking = true
+                units[index].targetID = units[target].id
                 if units[index].cooldown <= 0 {
                     damageTroop(target, amount: units[index].damage)
                     if emitsDetailedEvents {
@@ -715,16 +752,24 @@ public final class BattleSimulation {
                 }
             } else if pos - bastionFront <= range {
                 units[index].attacking = true
-                // The nearest enemies take the places at the wall; the rest wait.
-                guard wallSlots > 0 else { continue }
-                wallSlots -= 1
+                units[index].targetID = -1
+                // The nearest enemies take the places at the wall; the rest
+                // wait and only add some pressure.
+                var share = 1.0
+                if wallSlots > 0 {
+                    wallSlots -= 1
+                } else {
+                    share = balance.bastion.wallQueueDamage
+                    guard share > 0 else { continue }
+                }
                 if units[index].cooldown <= 0 {
-                    damageBastion(units[index].damage)
+                    damageBastion(units[index].damage * share)
                     units[index].cooldown += units[index].attackInterval
                     if units[index].cooldown < 0 { units[index].cooldown = 0 }
                 }
             } else {
                 units[index].attacking = false
+                units[index].targetID = -1
                 var stop = bastionFront + range * 0.9
                 if let target { stop = max(stop, units[target].pos + range * 0.9) }
                 units[index].pos = max(stop, pos - units[index].speed * dt)

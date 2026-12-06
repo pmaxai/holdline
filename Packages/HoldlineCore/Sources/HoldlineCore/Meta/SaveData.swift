@@ -168,6 +168,14 @@ public struct SaveData: Codable, Sendable, Equatable {
     public var starterPackOffered = false
     public var charterOffered = false
 
+    // Ascension
+    public var ascensions = 0
+    public var aether = 0
+    public var lifetimeAether = 0
+    public var aetherUpgrades: [AetherKind: Int] = [:]
+    /// Best wave over all ascensions; `bestWave` starts over with each one.
+    public var allTimeBestWave = 0
+
     // Cosmetics
     public var skinsOwned: Set<String> = [SkinDef.defaultID]
     public var equippedSkin = SkinDef.defaultID
@@ -197,6 +205,7 @@ public struct SaveData: Codable, Sendable, Equatable {
         case processedTransactions, ownsStarterPack, ownsCharter, starterPackGranted, starterPackOffered, charterOffered
         case skinsOwned, equippedSkin, settings, tutorial, askedForNotifications, askedForGameCenter
         case abandonedRun
+        case ascensions, aether, lifetimeAether, aetherUpgrades, allTimeBestWave
     }
 
     /// Tolerant decoding: fields added in later versions fall back to defaults,
@@ -256,6 +265,15 @@ public struct SaveData: Codable, Sendable, Equatable {
         askedForNotifications = value(.askedForNotifications, false)
         askedForGameCenter = value(.askedForGameCenter, false)
         abandonedRun = (try? c.decodeIfPresent(RunResult.self, forKey: .abandonedRun)) ?? nil
+        ascensions = value(.ascensions, 0)
+        aether = value(.aether, 0)
+        lifetimeAether = value(.lifetimeAether, 0)
+        let rawAether: [String: Int] = value(.aetherUpgrades, [:])
+        aetherUpgrades = Dictionary(uniqueKeysWithValues: rawAether.compactMap { key, level in
+            AetherKind(rawValue: key).map { ($0, level) }
+        })
+        let bestSoFar = bestWave.values.max() ?? 0
+        allTimeBestWave = max(value(.allTimeBestWave, 0), bestSoFar)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -300,6 +318,11 @@ public struct SaveData: Codable, Sendable, Equatable {
         try c.encode(askedForNotifications, forKey: .askedForNotifications)
         try c.encode(askedForGameCenter, forKey: .askedForGameCenter)
         try c.encodeIfPresent(abandonedRun, forKey: .abandonedRun)
+        try c.encode(ascensions, forKey: .ascensions)
+        try c.encode(aether, forKey: .aether)
+        try c.encode(lifetimeAether, forKey: .lifetimeAether)
+        try c.encode(Dictionary(uniqueKeysWithValues: aetherUpgrades.map { ($0.key.rawValue, $0.value) }), forKey: .aetherUpgrades)
+        try c.encode(allTimeBestWave, forKey: .allTimeBestWave)
     }
 }
 
