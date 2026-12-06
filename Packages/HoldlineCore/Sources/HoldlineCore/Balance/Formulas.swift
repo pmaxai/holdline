@@ -17,14 +17,23 @@ public enum Formulas {
 
     public static func enemyHP(_ def: EnemyDef, wave: Int, battlefield: Int, balance: Balance) -> Double {
         let growth = (def.isBoss == true ? balance.waves.bossHpGrowth : nil) ?? balance.waves.hpGrowth
-        return def.hp * pow(growth, Double(wave - 1))
+        return def.hp * grown(growth, late: balance.waves.lateHpGrowth, wave: wave, balance: balance)
             * pow(balance.economy.battlefieldEnemyMultiplier, Double(battlefield - 1))
     }
 
     public static func enemyDamage(_ def: EnemyDef, wave: Int, battlefield: Int, balance: Balance) -> Double {
         let growth = (def.isBoss == true ? balance.waves.bossDamageGrowth : nil) ?? balance.waves.damageGrowth
-        return def.damage * pow(growth, Double(wave - 1))
+        return def.damage * grown(growth, late: balance.waves.lateDamageGrowth, wave: wave, balance: balance)
             * pow(balance.economy.battlefieldEnemyMultiplier, Double(battlefield - 1))
+    }
+
+    /// Growth from wave 1 to `wave`: the normal rate up to the late wave, the
+    /// late rate after it.
+    static func grown(_ growth: Double, late: Double?, wave: Int, balance: Balance) -> Double {
+        guard let late, let lateWave = balance.waves.lateWave, wave > lateWave else {
+            return pow(growth, Double(wave - 1))
+        }
+        return pow(growth, Double(lateWave - 1)) * pow(max(growth, late), Double(wave - lateWave))
     }
 
     /// Coins before the player's coin bonuses.
@@ -38,6 +47,13 @@ public enum Formulas {
         let base = floorSafe(balance.economy.scrapCoefficient * pow(Double(wave), balance.economy.scrapExponent))
         let field = pow(balance.economy.battlefieldScrapMultiplier, Double(battlefield - 1))
         return floorSafe(base * field * (1 + scrapBonus))
+    }
+
+    /// Aether for ascending after reaching `wave`.
+    public static func aether(forWave wave: Int, config: AscensionConfig) -> Int {
+        guard wave >= config.unlockWave else { return 0 }
+        let ratio = Double(wave) / Double(config.unlockWave)
+        return Int((config.aetherBase * pow(ratio, config.aetherExponent)).rounded(.down))
     }
 
     /// Coins for in-run upgrade level `level` (0-based: the first purchase is level 0).

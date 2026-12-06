@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 5,
+  "version": 6,
   "lane": {
     "length": 1000,
     "ticksPerSecond": 30,
@@ -23,7 +23,8 @@
     "wardDamageBonus": 0.5,
     "wardDamageReduction": 0.35,
     "wardSpawnSpeed": 1,
-    "wallAttackers": 5
+    "wallAttackers": 5,
+    "wallQueueDamage": 0.1
   },
   "troops": [
     { "kind": "pikeman", "hp": 40, "damage": 6, "attackInterval": 1.0, "range": 20, "speed": 60, "spawnInterval": 3, "enabled": true },
@@ -56,7 +57,12 @@
     "coinGrowth": 1.04,
     "bossHpGrowth": 1.045,
     "bossDamageGrowth": 1.04,
-    "nextWaveCostFactor": 1
+    "nextWaveCostFactor": 1,
+    "lateWave": 100,
+    "lateHpGrowth": 1.12,
+    "lateDamageGrowth": 1.08,
+    "maxEnemiesOnField": 70,
+    "trampleRatio": 5
   },
   "abilities": [
     { "kind": "rally", "cooldown": 60, "duration": 8, "magnitude": 0.5, "enabled": true },
@@ -195,5 +201,16 @@
   ],
   "offers": {
     "starterPackAfterRuns": 3
+  },
+  "ascension": {
+    "unlockWave": 80,
+    "aetherBase": 10,
+    "aetherExponent": 3,
+    "upgrades": [
+      { "kind": "essence", "effectPerLevel": 0.15, "baseCost": 1, "growth": 1.35 },
+      { "kind": "army", "effectPerLevel": 0.1, "baseCost": 1, "growth": 1.35 },
+      { "kind": "citadel", "effectPerLevel": 0.15, "baseCost": 1, "growth": 1.3 },
+      { "kind": "research", "effectPerLevel": 0.1, "baseCost": 2, "growth": 1.4 }
+    ]
   }
 }

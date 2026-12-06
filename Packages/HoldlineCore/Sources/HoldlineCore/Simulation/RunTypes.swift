@@ -26,6 +26,10 @@ public struct WorkshopBonuses: Codable, Sendable, Equatable {
     public var startingCoins = 0.0
     public var offlineRate = 0.0
     public var bossBounty = 0.0
+    /// Ascension bonuses: troop damage and health, Citadel health and crystal
+    /// damage, each multiplied by (1 + value).
+    public var armyPower = 0.0
+    public var citadelPower = 0.0
 
     public init() {}
 }
@@ -148,4 +152,6 @@ public struct SimUnit: Sendable {
     var ignoresTroops: Bool
     /// The unit this one is attacking right now (−1 when none), for drawing.
     public internal(set) var targetID: Int = -1
+    /// How many enemies joined this one because the field was full.
+    public internal(set) var merges: Int = 0
 }

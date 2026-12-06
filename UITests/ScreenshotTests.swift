@@ -97,6 +97,7 @@ final class ScreenshotTests: XCTestCase {
             ("iap-starter", "iap-3-starter-pack"),
             ("iap-charter", "iap-4-commanders-charter"),
             ("iap-bought", "iap-5-offers-bought"),
+            ("ascension", "review-ascension"),
         ]
         for (screen, name) in screens {
             let app = XCUIApplication()

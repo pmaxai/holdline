@@ -157,6 +157,7 @@ var lastRunStand: Double?
 var lastRunBreaches = 0
 var lastRunBreachesHeld = 0
 var lastRunWardHolds = 0
+var lastRunPeakEnemies = 0
 
 /// A breach ends when the Citadel goes this many game seconds without a hit.
 let breachQuietSeconds = 15.0
@@ -168,6 +169,7 @@ func playRun(_ meta: inout MetaGame, profile: Profile, seed: UInt64) -> RunResul
     lastRunBreaches = 0
     lastRunBreachesHeld = 0
     lastRunWardHolds = 0
+    lastRunPeakEnemies = 0
     sim.emitsDetailedEvents = false
     sim.speed = meta.maxGameSpeed
     var nextDecision = 0.0
@@ -190,6 +192,7 @@ func playRun(_ meta: inout MetaGame, profile: Profile, seed: UInt64) -> RunResul
         }
         sim.step()
         sim.discardEvents()
+        lastRunPeakEnemies = max(lastRunPeakEnemies, sim.aliveEnemies)
         if sim.bastionHP < previousHP - 1e-9 {
             if breachStart == nil {
                 breachStart = sim.time
@@ -394,10 +397,57 @@ lines.append("Last stand: median game seconds from the first hit on the Citadel 
 lines.append("")
 lines.append(contentsOf: notes)
 lines.append("")
+
+// Endgame: armies far stronger than any player builds in a week must still
+// fall, so no run goes on forever. A run still going after four game hours
+// counts as endless.
+struct Veteran {
+    var name: String
+    var capResearch: Int
+    var aetherLevels: Int
+}
+let veterans = [
+    Veteran(name: "veteran (Forge maxed, Forge caps 5, Aether 15 each)", capResearch: 5, aetherLevels: 15),
+    Veteran(name: "maxed (Forge caps 20, Aether 40 each)", capResearch: 20, aetherLevels: 40),
+]
+let endgameProfile = profiles.first { $0.name == "spender" }!
+lines.append("Endgame (5 runs each, spender's in-battle choices):")
+lines.append("")
+lines.append("| Army | Median wave | Highest wave | Endless runs | Most enemies on the field |")
+lines.append("| --- | --- | --- | --- | --- |")
+for veteran in veterans {
+    var save = SaveData(now: clock)
+    save.bestWave = [1: 150]
+    save.ownsCharter = true
+    for def in balance.research {
+        save.researchDone.insert(def.kind)
+        if def.isRepeatable { save.researchLevels[def.kind] = def.maxLevel ?? veteran.capResearch }
+    }
+    save.researchLevels[.workshopCaps] = veteran.capResearch
+    for kind in AetherKind.allCases { save.aetherUpgrades[kind] = veteran.aetherLevels }
+    var meta = MetaGame(save: save, balance: balance)
+    for kind in WorkshopKind.allCases { meta.save.workshop[kind] = meta.workshopMaxLevel(kind) }
+    var waves: [Double] = []
+    var endless = 0
+    var peak = 0
+    for seed in 1...5 {
+        var runMeta = meta
+        let result = playRun(&runMeta, profile: endgameProfile, seed: UInt64(seed) * 7919)
+        waves.append(Double(result.wave))
+        if result.retreated { endless += 1 }
+        peak = max(peak, lastRunPeakEnemies)
+    }
+    lines.append("| \(veteran.name) | \(format(median(waves))) | \(format(waves.max() ?? 0)) | \(endless) of 5 | \(peak) |")
+    if endless > 0 { failures.append("Endgame: \(endless) of 5 runs never ended for the \(veteran.name) army") }
+    if let limit = balance.waves.maxEnemiesOnField, peak > limit + 20 {
+        failures.append("Endgame: \(peak) enemies on the field at once, limit \(limit)")
+    }
+}
+lines.append("")
 if failures.isEmpty {
-    lines.append("Result: the active free player hits every pacing target within ±20%.")
+    lines.append("Result: the active free player hits every pacing target within ±20%, and every endgame run ends.")
 } else {
-    lines.append("Result: \(failures.count) pacing target(s) missed for the active free player:")
+    lines.append("Result: \(failures.count) target(s) missed:")
     for failure in failures { lines.append("- \(failure)") }
 }
 lines.append("")

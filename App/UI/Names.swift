@@ -258,3 +258,33 @@ func formatDecimal(_ value: Double) -> String {
     if abs(rounded - rounded.rounded()) < 0.001 { return String(Int(rounded.rounded())) }
     return String(format: "%.1f", rounded)
 }
+
+extension AetherKind {
+    var name: LocalizedStringResource {
+        switch self {
+        case .essence: return "Essence flow"
+        case .army: return "Army might"
+        case .citadel: return "Citadel strength"
+        case .research: return "Arcane study"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .essence: return "drop.fill"
+        case .army: return "flame.fill"
+        case .citadel: return "building.columns.fill"
+        case .research: return "book.closed.fill"
+        }
+    }
+
+    /// What an effect of this size does, e.g. "+15% Essence".
+    func effect(_ value: Double) -> String {
+        switch self {
+        case .essence: return String(localized: "+\(formatPercent(value)) Essence")
+        case .army: return String(localized: "+\(formatPercent(value)) troop damage and health")
+        case .citadel: return String(localized: "+\(formatPercent(value)) Citadel health and crystal damage")
+        case .research: return String(localized: "+\(formatPercent(value)) research speed")
+        }
+    }
+}

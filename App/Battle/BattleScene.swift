@@ -53,6 +53,8 @@ final class BattleScene: SKScene {
         var bar: SKSpriteNode?
         var barFill: SKSpriteNode?
         var trail: SKSpriteNode?
+        /// Enemies merged into this one (elites look bigger).
+        var merges = 0
 
         init(id: Int, type: UnitType, body: SKSpriteNode) {
             self.id = id
@@ -343,6 +345,14 @@ final class BattleScene: SKScene {
             }
             if let trail = sprite.trail {
                 trail.alpha = unit.attacking ? 0 : 0.45
+            }
+            if unit.merges != sprite.merges {
+                // Elites grow with every enemy that joins them.
+                sprite.merges = unit.merges
+                let scale = CGFloat(min(1.9, 1 + 0.22 * log2(1 + Double(unit.merges))))
+                sprite.body.removeAction(forKey: "elite")
+                sprite.body.run(.scale(to: scale, duration: reduceMotion ? 0 : 0.25), withKey: "elite")
+                sprite.bar?.isHidden = false
             }
             if unit.side == .player {
                 if unit.pos > front { front = unit.pos }

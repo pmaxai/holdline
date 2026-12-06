@@ -36,6 +36,9 @@ struct LabView: View {
                         .padding(.horizontal, 16)
                 }
 
+                AscensionSection()
+                    .padding(.horizontal, 16)
+
                 VStack(spacing: 10) {
                     ForEach(0..<meta.researchSlotCount, id: \.self) { index in
                         if index < meta.save.researchJobs.count {
@@ -87,6 +90,118 @@ struct LabView: View {
             }
         }
         .background(Theme.background.ignoresSafeArea())
+    }
+}
+
+/// Ascension: shown once the player is halfway to the unlock wave, or has
+/// ascended before.
+private struct AscensionSection: View {
+    @Environment(AppModel.self) var model
+    @State private var confirming = false
+
+    var body: some View {
+        let meta = model.meta
+        if let unlock = meta.ascensionUnlockWave {
+            let wave = model.ascensionWave
+            let gain = model.aetherIfAscendingNow
+            let veteran = meta.save.ascensions > 0 || meta.save.aether > 0
+            if veteran || wave * 2 >= unlock {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundStyle(Theme.aether)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Ascension")
+                                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                            if meta.save.ascensions > 0 {
+                                Text("Ascended \(meta.save.ascensions) times")
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(Theme.tertiaryText)
+                            }
+                        }
+                        Spacer()
+                        BalancePill(currency: .aether, amount: Double(meta.save.aether))
+                    }
+                    if gain > 0 {
+                        Text("Start over for \(gain) Aether. Waves, Forge, Essence and research reset; gems, purchases, skins and Aether upgrades stay.")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundStyle(Theme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button {
+                            confirming = true
+                        } label: {
+                            Label("Ascend for \(gain) Aether", systemImage: "sparkles")
+                        }
+                        .buttonStyle(PrimaryButtonStyle(color: Theme.aether))
+                    } else {
+                        Text("Reach wave \(unlock) to ascend: start over for Aether, which buys permanent upgrades.")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundStyle(Theme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ProgressBar(value: min(1, Double(wave) / Double(unlock)), color: Theme.aether, height: 6)
+                        Text("Best wave \(wave) of \(unlock)")
+                            .font(Theme.number(12, weight: .semibold))
+                            .foregroundStyle(Theme.tertiaryText)
+                    }
+                    if veteran {
+                        VStack(spacing: 8) {
+                            ForEach(AetherKind.allCases, id: \.self) { kind in
+                                AetherRow(kind: kind)
+                            }
+                        }
+                    }
+                }
+                .padding(14)
+                .panel(highlighted: gain > 0)
+                .alert("Ascend?", isPresented: $confirming) {
+                    Button("Ascend", role: .destructive) { model.ascend() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("You get \(gain) Aether. Waves, Forge levels, Essence and Arcanum research start over. Gems, purchases, skins and Aether upgrades stay.")
+                }
+            }
+        }
+    }
+}
+
+private struct AetherRow: View {
+    @Environment(AppModel.self) var model
+    let kind: AetherKind
+
+    var body: some View {
+        let meta = model.meta
+        let perLevel = model.balance.aetherDef(kind)?.effectPerLevel ?? 0
+        let cost = meta.aetherCost(kind) ?? 0
+        HStack(spacing: 12) {
+            Image(systemName: kind.symbol)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Theme.aether)
+                .frame(width: 36, height: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.panelRaised))
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(kind.name)
+                        .font(.system(size: 14.5, weight: .bold, design: .rounded))
+                    Text("Lv \(meta.aetherLevel(kind))")
+                        .font(Theme.number(11, weight: .bold))
+                        .foregroundStyle(Theme.secondaryText)
+                }
+                Text("\(kind.effect(perLevel)) per level · now \("+" + formatPercent(meta.aetherEffect(kind)))")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            Button {
+                model.buyAether(kind)
+            } label: {
+                CurrencyLabel(.aether, cost, size: 14)
+            }
+            .buttonStyle(PriceButtonStyle())
+            .disabled(!meta.canBuyAether(kind))
+            .accessibilityLabel(Text("Buy for \(cost) Aether"))
+        }
     }
 }
 

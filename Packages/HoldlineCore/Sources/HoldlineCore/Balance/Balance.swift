@@ -80,6 +80,8 @@ public struct BastionConfig: Codable, Sendable {
     /// Most enemies that can strike the Citadel at once; the rest wait their
     /// turn at the wall. Nil means no limit.
     public var wallAttackersValue: Int?
+    /// Share of their damage that enemies waiting at the wall still deal.
+    public var wallQueueDamageValue: Double?
 
     public var wardRange: Double { wardRangeValue ?? 0 }
     public var wardDamageBonus: Double { wardDamageBonusValue ?? 0 }
@@ -88,6 +90,7 @@ public struct BastionConfig: Codable, Sendable {
     public var damageTaken: Double { damageTakenValue ?? 1 }
     public var wardSpawnSpeed: Double { wardSpawnSpeedValue ?? 0 }
     public var wallAttackers: Int { max(1, wallAttackersValue ?? Int.max) }
+    public var wallQueueDamage: Double { wallQueueDamageValue ?? 0 }
     /// Where the ward ends, measured along the lane.
     public var wardEdge: Double { frontPosition + wardRange }
 
@@ -100,6 +103,7 @@ public struct BastionConfig: Codable, Sendable {
         case damageTakenValue = "damageTaken"
         case wardSpawnSpeedValue = "wardSpawnSpeed"
         case wallAttackersValue = "wallAttackers"
+        case wallQueueDamageValue = "wallQueueDamage"
     }
 }
 
@@ -155,6 +159,19 @@ public struct WaveConfig: Codable, Sendable {
     /// Calling the next wave early costs this many times the coins the
     /// current wave's enemies are worth (default 1).
     public var nextWaveCostFactor: Double?
+    /// From this wave on, every enemy (bosses too) grows by the late rates
+    /// instead, so even the strongest army falls eventually.
+    public var lateWave: Int?
+    public var lateHpGrowth: Double?
+    public var lateDamageGrowth: Double?
+    /// Most enemies on the field at once. Beyond it, a new enemy joins the
+    /// rearmost one of its kind, which becomes an elite with their combined
+    /// health, damage and coins.
+    public var maxEnemiesOnField: Int?
+    /// An enemy whose blow is at least this many times a troop's full health
+    /// is not stopped by that troop: it strikes it down in passing and walks
+    /// on. Nil turns trampling off.
+    public var trampleRatio: Double?
 }
 
 public struct AbilityDef: Codable, Sendable {
@@ -312,6 +329,36 @@ public struct OfferConfig: Codable, Sendable {
     public var starterPackAfterRuns: Int
 }
 
+/// Permanent upgrades bought with Aether, which only Ascension gives.
+public enum AetherKind: String, Codable, CaseIterable, Sendable, Hashable {
+    /// More Essence from every run.
+    case essence
+    /// Troops deal more damage and have more health.
+    case army
+    /// More Citadel health and crystal damage.
+    case citadel
+    /// Arcanum research finishes faster.
+    case research
+}
+
+public struct AetherUpgradeDef: Codable, Sendable {
+    public var kind: AetherKind
+    public var effectPerLevel: Double
+    public var baseCost: Double
+    public var growth: Double
+}
+
+/// Ascension: from `unlockWave` on, the player may start over (waves, Forge,
+/// Essence and research) for Aether, which buys permanent upgrades.
+public struct AscensionConfig: Codable, Sendable {
+    public var unlockWave: Int
+    /// Aether for reaching the unlock wave; it grows with
+    /// (wave / unlockWave) ^ exponent.
+    public var aetherBase: Double
+    public var aetherExponent: Double
+    public var upgrades: [AetherUpgradeDef]
+}
+
 // MARK: - Balance
 
 /// Every tunable number in the game. Loaded from the bundled `balance.json`,
@@ -340,6 +387,8 @@ public struct Balance: Codable, Sendable {
     public var products: [ProductDef]
     public var battlefields: [BattlefieldDef]
     public var offers: OfferConfig
+    /// Optional so balance files from before Ascension still load.
+    public var ascension: AscensionConfig?
 
     public func troopDef(_ kind: TroopKind) -> TroopDef {
         troops.first { $0.kind == kind }!
@@ -412,6 +461,17 @@ public struct Balance: Codable, Sendable {
         try require(!loginCalendar.isEmpty, "login calendar empty")
         try require(skins.contains { $0.id == SkinDef.defaultID }, "default skin missing")
         try require(battlefieldDef(1) != nil, "battlefield 1 missing")
+        if let ascension {
+            try require(ascension.unlockWave >= 10 && ascension.aetherBase > 0, "ascension values out of range")
+            for kind in AetherKind.allCases {
+                try require(ascension.upgrades.contains { $0.kind == kind && $0.growth > 1 && $0.baseCost > 0 },
+                            "missing aether upgrade \(kind)")
+            }
+        }
+    }
+
+    public func aetherDef(_ kind: AetherKind) -> AetherUpgradeDef? {
+        ascension?.upgrades.first { $0.kind == kind }
     }
 }
 
