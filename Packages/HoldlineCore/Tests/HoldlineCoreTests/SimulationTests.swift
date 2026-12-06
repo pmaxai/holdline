@@ -122,6 +122,19 @@ final class SimulationTests: XCTestCase {
         XCTAssertGreaterThan(elites, 0)
     }
 
+    func testOverwhelmingEnemiesTrampleTroops() throws {
+        _ = try XCTUnwrap(balance.waves.trampleRatio)
+        // At wave 400 every enemy's blow dwarfs a fresh troop's health, so
+        // the line cannot hold and the Citadel falls quickly.
+        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 2, troops: [.pikeman, .shield], startWave: 400))
+        sim.emitsDetailedEvents = false
+        for _ in 0..<(30 * 300) where sim.state == .running {
+            sim.step()
+            sim.discardEvents()
+        }
+        XCTAssertEqual(sim.state, .defeated)
+    }
+
     func testEnemiesGrowFasterAfterTheLateWave() throws {
         let lateWave = try XCTUnwrap(balance.waves.lateWave)
         let late = try XCTUnwrap(balance.waves.lateHpGrowth)

@@ -24,7 +24,7 @@
     "wardDamageReduction": 0.35,
     "wardSpawnSpeed": 1,
     "wallAttackers": 5,
-    "wallQueueDamage": 0.2
+    "wallQueueDamage": 0.1
   },
   "troops": [
     { "kind": "pikeman", "hp": 40, "damage": 6, "attackInterval": 1.0, "range": 20, "speed": 60, "spawnInterval": 3, "enabled": true },
@@ -61,7 +61,8 @@
     "lateWave": 100,
     "lateHpGrowth": 1.12,
     "lateDamageGrowth": 1.08,
-    "maxEnemiesOnField": 70
+    "maxEnemiesOnField": 70,
+    "trampleRatio": 5
   },
   "abilities": [
     { "kind": "rally", "cooldown": 60, "duration": 8, "magnitude": 0.5, "enabled": true },

@@ -168,6 +168,10 @@ public struct WaveConfig: Codable, Sendable {
     /// rearmost one of its kind, which becomes an elite with their combined
     /// health, damage and coins.
     public var maxEnemiesOnField: Int?
+    /// An enemy whose blow is at least this many times a troop's full health
+    /// is not stopped by that troop: it strikes it down in passing and walks
+    /// on. Nil turns trampling off.
+    public var trampleRatio: Double?
 }
 
 public struct AbilityDef: Codable, Sendable {

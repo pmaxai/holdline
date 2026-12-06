@@ -739,6 +739,16 @@ public final class BattleSimulation {
                 }
             }
 
+            if let blocker = target, let ratio = balance.waves.trampleRatio,
+               units[index].damage >= units[blocker].maxHP * ratio {
+                // Far too strong to be held: the troop falls in passing.
+                if pos - units[blocker].pos <= range, units[index].cooldown <= 0 {
+                    damageTroop(blocker, amount: units[index].damage)
+                    units[index].cooldown += units[index].attackInterval
+                    if units[index].cooldown < 0 { units[index].cooldown = 0 }
+                }
+                target = nil
+            }
             if let target, pos - units[target].pos <= range {
                 units[index].attacking = true
                 units[index].targetID = units[target].id
