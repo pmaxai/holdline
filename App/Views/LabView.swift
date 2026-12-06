@@ -111,13 +111,14 @@ private struct AscensionSection: View {
                         Image(systemName: "sparkles")
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(Theme.aether)
-                        Text("Ascension")
-                            .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        if meta.save.ascensions > 0 {
-                            Text(verbatim: "\(meta.save.ascensions)×")
-                                .font(Theme.number(12, weight: .bold))
-                                .foregroundStyle(Theme.secondaryText)
-                                .accessibilityLabel(Text("Ascended \(meta.save.ascensions) times"))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Ascension")
+                                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                            if meta.save.ascensions > 0 {
+                                Text("Ascended \(meta.save.ascensions) times")
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(Theme.tertiaryText)
+                            }
                         }
                         Spacer()
                         BalancePill(currency: .aether, amount: Double(meta.save.aether))
@@ -186,7 +187,7 @@ private struct AetherRow: View {
                         .font(Theme.number(11, weight: .bold))
                         .foregroundStyle(Theme.secondaryText)
                 }
-                Text("\(kind.effect(perLevel)) per level · now \(formatPercent(meta.aetherEffect(kind)))")
+                Text("\(kind.effect(perLevel)) per level · now \("+" + formatPercent(meta.aetherEffect(kind)))")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
