@@ -489,6 +489,48 @@ final class AppModel {
         }
     }
 
+    // MARK: - Ascension
+
+    /// Best wave since the last Ascension, counting the battle in progress.
+    var ascensionWave: Int {
+        max(meta.bestWaveAnywhere, battle.isRunning ? battle.hud.wave : 0)
+    }
+
+    /// Aether that ascending now would give.
+    var aetherIfAscendingNow: Int {
+        guard let config = balance.ascension else { return 0 }
+        return Formulas.aether(forWave: ascensionWave, config: config)
+    }
+
+    /// Starts over for Aether. The battle in progress counts as a retreat first.
+    func ascend() {
+        guard aetherIfAscendingNow > 0 else { return }
+        if battle.isRunning, let sim = battle.sim {
+            battle.stop()
+            var result = sim.result
+            result.retreated = true
+            _ = meta.finishRun(result, now: Date())
+            gameCenter.submit(bestWave: meta.bestWave)
+        }
+        summary = nil
+        let gained = meta.ascend(now: Date())
+        guard gained > 0 else { return }
+        haptics.record()
+        audio.play(.waveCleared)
+        persist()
+        tab = .battle
+        startRun()
+        showToast(String(localized: "Ascended: +\(gained) Aether"), systemImage: "sparkles")
+    }
+
+    func buyAether(_ kind: AetherKind) {
+        guard meta.buyAether(kind) else { return }
+        haptics.upgrade()
+        audio.play(.upgrade)
+        battle.updateWorkshop(meta.workshopBonuses)
+        persist()
+    }
+
     private func workshopBought(_ levels: Int) {
         guard levels > 0 else { return }
         haptics.upgrade()

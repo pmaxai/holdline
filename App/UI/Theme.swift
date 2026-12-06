@@ -18,6 +18,7 @@ enum Theme {
     static let coins = Color(hex: 0xFACC15)
     static let scrap = Color(hex: 0x67E8F9)
     static let gems = Color(hex: 0xA78BFA)
+    static let aether = Color(hex: 0xFDE68A)
     static let success = Color(hex: 0x4ADE80)
 
     static func number(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
@@ -55,13 +56,14 @@ extension UIColor {
 }
 
 enum Currency {
-    case coins, scrap, gems
+    case coins, scrap, gems, aether
 
     var symbol: String {
         switch self {
         case .coins: return "circle.circle.fill"
         case .scrap: return "drop.fill"
         case .gems: return "diamond.fill"
+        case .aether: return "sparkles"
         }
     }
 
@@ -70,6 +72,7 @@ enum Currency {
         case .coins: return Theme.coins
         case .scrap: return Theme.scrap
         case .gems: return Theme.gems
+        case .aether: return Theme.aether
         }
     }
 }

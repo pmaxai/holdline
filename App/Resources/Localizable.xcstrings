@@ -89,6 +89,17 @@
         }
       }
     },
+    "+%@ Citadel health and crystal damage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ Zitadellen-Leben und Kristallschaden"
+          }
+        }
+      }
+    },
     "+%@ coins from bosses": {
       "extractionState": "manual",
       "localizations": {
@@ -118,6 +129,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%@ LP/s"
+          }
+        }
+      }
+    },
+    "+%@ research speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ Forschungstempo"
+          }
+        }
+      }
+    },
+    "+%@ troop damage and health": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ Schaden und Leben der Truppen"
           }
         }
       }
@@ -320,6 +353,17 @@
         }
       }
     },
+    "Arcane study": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkanes Studium"
+          }
+        }
+      }
+    },
     "Arcanum": {
       "extractionState": "manual",
       "localizations": {
@@ -371,6 +415,83 @@
           "stringUnit": {
             "state": "translated",
             "value": "Armee"
+          }
+        }
+      }
+    },
+    "Army might": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heeresmacht"
+          }
+        }
+      }
+    },
+    "Ascend": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufsteigen"
+          }
+        }
+      }
+    },
+    "Ascend for %lld Aether": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %lld Äther aufsteigen"
+          }
+        }
+      }
+    },
+    "Ascend?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufsteigen?"
+          }
+        }
+      }
+    },
+    "Ascended %lld times": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-mal aufgestiegen"
+          }
+        }
+      }
+    },
+    "Ascended: +%lld Aether": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgestiegen: +%lld Äther"
+          }
+        }
+      }
+    },
+    "Ascension": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufstieg"
           }
         }
       }
@@ -485,6 +606,17 @@
         }
       }
     },
+    "Best wave %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beste Welle %lld von %lld"
+          }
+        }
+      }
+    },
     "Boss bounty": {
       "extractionState": "manual",
       "localizations": {
@@ -573,6 +705,17 @@
         }
       }
     },
+    "Buy for %lld Aether": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %lld Äther kaufen"
+          }
+        }
+      }
+    },
     "Buy Troop damage. Forge upgrades last forever.": {
       "extractionState": "manual",
       "localizations": {
@@ -624,6 +767,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zitadellen-Regeneration"
+          }
+        }
+      }
+    },
+    "Citadel strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zitadellenkraft"
           }
         }
       }
@@ -1042,6 +1196,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Essenz (übertaktet 2×)"
+          }
+        }
+      }
+    },
+    "Essence flow": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essenzfluss"
           }
         }
       }
@@ -1937,6 +2102,17 @@
         }
       }
     },
+    "Reach wave %lld to ascend: start over for Aether, which buys permanent upgrades.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreiche Welle %lld, um aufzusteigen: Du fängst neu an und erhältst Äther für dauerhafte Verbesserungen."
+          }
+        }
+      }
+    },
     "Ready": {
       "extractionState": "manual",
       "localizations": {
@@ -2399,6 +2575,17 @@
         }
       }
     },
+    "Start over for %lld Aether. Waves, Forge, Essence and research reset; gems, purchases, skins and Aether upgrades stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fang neu an für %lld Äther. Wellen, Schmiede, Essenz und Forschung werden zurückgesetzt; Edelsteine, Käufe, Skins und Äther-Verbesserungen bleiben."
+          }
+        }
+      }
+    },
     "Start run": {
       "extractionState": "manual",
       "localizations": {
@@ -2813,6 +3000,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Irrlicht"
+          }
+        }
+      }
+    },
+    "You get %lld Aether. Waves, Forge levels, Essence and Arcanum research start over. Gems, purchases, skins and Aether upgrades stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du erhältst %lld Äther. Wellen, Schmiede-Stufen, Essenz und Arkanum-Forschung beginnen von vorn. Edelsteine, Käufe, Skins und Äther-Verbesserungen bleiben."
           }
         }
       }

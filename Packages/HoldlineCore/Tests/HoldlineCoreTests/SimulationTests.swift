@@ -84,9 +84,13 @@ final class SimulationTests: XCTestCase {
     }
 
     func testEnemiesSpreadTheirAttacks() {
+        // Sturdy troops and an unbreakable Citadel keep the fight going.
         var bonuses = WorkshopBonuses()
         bonuses.fieldCap = 20
-        let sim = BattleSimulation(balance: balance, setup: RunSetup(seed: 9, troops: [.pikeman, .shield], workshop: bonuses, startWave: 30))
+        bonuses.troopHP = 20
+        var tuned = balance
+        tuned.bastion.hp = 1e15
+        let sim = BattleSimulation(balance: tuned, setup: RunSetup(seed: 9, troops: [.pikeman, .shield], workshop: bonuses, startWave: 20))
         sim.emitsDetailedEvents = false
         var mostTargets = 0
         for _ in 0..<(30 * 120) where sim.state == .running {

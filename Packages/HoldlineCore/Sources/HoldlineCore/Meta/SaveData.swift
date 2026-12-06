@@ -272,8 +272,8 @@ public struct SaveData: Codable, Sendable, Equatable {
         aetherUpgrades = Dictionary(uniqueKeysWithValues: rawAether.compactMap { key, level in
             AetherKind(rawValue: key).map { ($0, level) }
         })
-        let bestSoFar = bestWave.values.max() ?? 0
-        allTimeBestWave = max(value(.allTimeBestWave, 0), bestSoFar)
+        // Saves from before Ascension start with their best wave so far.
+        allTimeBestWave = value(.allTimeBestWave, bestWave.values.max() ?? 0)
     }
 
     public func encode(to encoder: Encoder) throws {
