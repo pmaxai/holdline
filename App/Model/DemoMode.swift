@@ -16,6 +16,8 @@ struct DemoMode {
     var storeAnchor: String?
     /// The Starter Pack and the Charter are already bought.
     var ownsOffers = false
+    /// A player past the Ascension wave who has ascended before.
+    var ascended = false
     var seed: UInt64 = 2026
     var startWave = 19
     var prewarmSeconds = 40.0
@@ -34,6 +36,7 @@ struct DemoMode {
         case "iap-starter": return DemoMode(tab: .store, sheet: .starterPack, reviewPrices: true)
         case "iap-charter": return DemoMode(tab: .store, sheet: .charter, reviewPrices: true)
         case "iap-bought": return DemoMode(tab: .store, reviewPrices: true, ownsOffers: true)
+        case "ascension": return DemoMode(tab: .lab, ascended: true)
         default: return DemoMode(tab: .battle)
         }
     }
@@ -64,6 +67,14 @@ struct DemoMode {
         save.tutorial = .done
         save.askedForNotifications = true
         save.askedForGameCenter = true
+        if ascended {
+            save.bestWave = [1: 118]
+            save.allTimeBestWave = 131
+            save.ascensions = 2
+            save.aether = 14
+            save.lifetimeAether = 61
+            save.aetherUpgrades = [.essence: 4, .army: 3, .citadel: 2, .research: 1]
+        }
         if ownsOffers {
             save.ownsStarterPack = true
             save.starterPackGranted = true

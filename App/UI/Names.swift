@@ -260,7 +260,7 @@ func formatDecimal(_ value: Double) -> String {
 }
 
 extension AetherKind {
-    var name: LocalizedStringKey {
+    var name: LocalizedStringResource {
         switch self {
         case .essence: return "Essence flow"
         case .army: return "Army might"
